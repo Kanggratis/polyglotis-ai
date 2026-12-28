@@ -4,16 +4,21 @@ import { WabiIconWeb, WabiImageWeb, WabiUniversalIconWeb } from '$wabi-web-compo
 import { triggerHaptic, useMicrophone, useSpeechToText, useTextToSpeech } from '$sdk';
 import { useAppStore } from '../../store';
 import type { DialogueLine, RecordingSession, StudySet, VocabItem } from '../types';
+import { ConversationUnits } from './ConversationUnits';
 import {
+  CONVERSATION_UNITS,
   LANGUAGES,
   PRIORITY_LANGUAGE_CODE,
   SORTED_LANGUAGES,
   UI_LANG_NAMES,
   UI_STRINGS,
   languageName,
+  conversationUnitsFor,
   phrasePackFor,
   sortLanguagesAlphabetically,
   speechCodeFor,
+  type ConversationUnit,
+  type ConversationUnitLine,
   type TargetPhrase,
   type UiKey,
 } from '../languages';
@@ -168,6 +173,8 @@ export const HomeScreen: React.FC<WebScreenProps> = () => {
   const [showTranslation, setShowTranslation] = useState(true);
   const [showIntroVocab, setShowIntroVocab] = useState(false);
   const [showChallengePractice, setShowChallengePractice] = useState(false);
+  const [expandedUnitId, setExpandedUnitId] = useState<string | null>('favorite-food');
+  const [selectedUnitLine, setSelectedUnitLine] = useState<{ unitId: string; lineIndex: number } | null>(null);
 
   const chunksRef = useRef<Int16Array[]>([]);
   const bufferRef = useRef<AudioBuffer | null>(null);
@@ -237,7 +244,9 @@ export const HomeScreen: React.FC<WebScreenProps> = () => {
   const activeDraftPronunciation = activeDraftLine
     ? autoPronunciation(activeDraftLine.text, targetCode, pack)
     : '';
-  const practiceText = activeDraftText || selectedVocabItem?.term || selectedDialogueLine?.text || phrase.text;
+  const selectedUnit = selectedUnitLine ? ((conversationUnitsFor(targetCode) ?? []).find((u) => u.id === selectedUnitLine.unitId) ?? null) : null;
+  const selectedUnitTextLine: ConversationUnitLine | null = selectedUnit && selectedUnitLine ? (selectedUnit.lines[selectedUnitLine.lineIndex] ?? null) : null;
+  const practiceText = activeDraftText || selectedVocabItem?.term || selectedDialogueLine?.text || selectedUnitTextLine?.text || phrase.text;
   const practiceMeaning = activeDraftLine
     ? activeDraftLine.meaning.trim()
       ? `${languageName(activeDraftLine.translationLanguageCode)}: ${activeDraftLine.meaning.trim()}`
@@ -247,19 +256,23 @@ export const HomeScreen: React.FC<WebScreenProps> = () => {
         ? selectedDialogueLine.meaning
           ? `${selectedDialogueLine.translationLanguageName ?? 'Indonesia'}: ${selectedDialogueLine.meaning}`
           : ''
-        : !selectedBuilderItem
-          ? phrase.meaning
-          : ''));
+        : selectedUnitTextLine
+          ? `Indonesia: ${selectedUnitTextLine.idText}`
+          : !selectedBuilderItem
+            ? phrase.meaning
+            : ''));
   const practiceHint = activeDraftLine && activeDraftPronunciation
     ? `Pronounced like: ${activeDraftPronunciation}`
-    : selectedVocabItem?.pronunciation
+    : selectedUnitTextLine
+      ? `Pronounced like: ${selectedUnitTextLine.pronouncedLike ?? autoPronunciation(selectedUnitTextLine.text, targetCode, pack)}${selectedUnitTextLine.pinyin ? ` · Pinyin: ${selectedUnitTextLine.pinyin}` : ''}`
+      : selectedVocabItem?.pronunciation
       ? `Bunyi kira-kira: ${selectedVocabItem.pronunciation}`
       : selectedDialogueLine?.pronunciation
         ? `Pronounced like: ${selectedDialogueLine.pronunciation}`
         : !selectedBuilderItem && !activeDraftLine
           ? phrase.hint
           : '';
-  const challengePronouncedLike = !selectedBuilderItem && !activeDraftLine ? phrase.pronouncedLike : '';
+  const challengePronouncedLike = !selectedBuilderItem && !activeDraftLine && !selectedUnitTextLine ? phrase.pronouncedLike : '';
   const practiceSpeaker = activeDraftLine
     ? activeDraftLine.speaker === 'A'
       ? speakerAName
@@ -268,7 +281,11 @@ export const HomeScreen: React.FC<WebScreenProps> = () => {
       ? selectedDialogueLine.speaker === 'A'
         ? selectedSet.speakerA
         : selectedSet.speakerB
-      : '';
+      : selectedUnit && selectedUnitTextLine
+        ? selectedUnitTextLine.speaker === 'A'
+          ? selectedUnit.speakerA
+          : selectedUnit.speakerB
+        : '';
   const filteredLangs = useMemo(() => {
     const q = query.trim().toLowerCase();
     const list = !q
@@ -686,6 +703,7 @@ export const HomeScreen: React.FC<WebScreenProps> = () => {
     setHasAudio(false);
     setIsSim(session.mode === 'simulation');
     setSelectedBuilderItem(null);
+    setSelectedUnitLine(null);
     setBuilderDraftPracticeIndex(null);
     setScoreResult(null);
     dictationTextRef.current = '';
@@ -710,6 +728,7 @@ export const HomeScreen: React.FC<WebScreenProps> = () => {
     setHasAudio(false);
     setSavedFlash(false);
     setSelectedBuilderItem(null);
+    setSelectedUnitLine(null);
     setBuilderDraftPracticeIndex(null);
     setScoreResult(null);
     dictationTextRef.current = '';
@@ -739,6 +758,7 @@ export const HomeScreen: React.FC<WebScreenProps> = () => {
     setHasAudio(false);
     setSavedFlash(false);
     setSelectedBuilderItem(null);
+    setSelectedUnitLine(null);
     setBuilderDraftPracticeIndex(null);
     setSelectedSetId(null);
     setScoreResult(null);
@@ -755,6 +775,7 @@ export const HomeScreen: React.FC<WebScreenProps> = () => {
     setTargetCode(set.languageCode);
     setSelectedSetId(set.id);
     setSelectedBuilderItem({ setId: set.id, kind: 'vocab', itemId: item.id });
+    setSelectedUnitLine(null);
     setBuilderDraftPracticeIndex(null);
     setTranscript(item.term);
     bufferRef.current = null;
@@ -777,6 +798,7 @@ export const HomeScreen: React.FC<WebScreenProps> = () => {
     setTargetCode(set.languageCode);
     setSelectedSetId(set.id);
     setSelectedBuilderItem({ setId: set.id, kind: 'dialogue', itemId: line.id });
+    setSelectedUnitLine(null);
     setBuilderDraftPracticeIndex(null);
     setTranscript(line.text);
     bufferRef.current = null;
@@ -792,6 +814,41 @@ export const HomeScreen: React.FC<WebScreenProps> = () => {
     setRecSeconds(0);
     setLevels(IDLE_LEVELS);
     triggerHaptic('impactLight');
+  };
+
+  const toggleUnit = (unitId: string) => {
+    const next = expandedUnitId === unitId ? null : unitId;
+    setExpandedUnitId(next);
+    if (next !== unitId) setSelectedUnitLine(null);
+  };
+
+  const selectUnitLine = (unit: ConversationUnit, lineIndex: number, line: ConversationUnitLine) => {
+    stopPlayback(true);
+    tts.stop();
+    if (speech.isListening) speech.stop();
+    if (mic.isRecording) mic.stop();
+    setSelectedBuilderItem(null);
+    setSelectedSetId(null);
+    setSelectedTopicId(null);
+    setBuilderDraftPracticeIndex(null);
+    setSelectedUnitLine({ unitId: unit.id, lineIndex });
+    setTranscript(line.text);
+    bufferRef.current = null;
+    bufferDurRef.current = 0;
+    chunksRef.current = [];
+    setHasAudio(false);
+    setSavedFlash(false);
+    setScoreResult(null);
+    dictationTextRef.current = '';
+    dictationDurationRef.current = 0;
+    setHasDictation(false);
+    voiceStatsRef.current = { ...EMPTY_VOICE_STATS };
+    setRecSeconds(0);
+    setLevels(IDLE_LEVELS);
+    triggerHaptic('impactLight');
+    window.setTimeout(() => {
+      document.getElementById('belajar-practice-anchor')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 80);
   };
 
   const updateLineDraft = (index: number, field: keyof BuilderLineDraft, value: string) => {
@@ -823,6 +880,7 @@ export const HomeScreen: React.FC<WebScreenProps> = () => {
     setSelectedBuilderItem(null);
     setSelectedSetId(null);
     setSelectedTopicId(null);
+    setSelectedUnitLine(null);
     setBuilderDraftPracticeIndex(index);
     setTranscript(text);
     bufferRef.current = null;
@@ -1026,7 +1084,7 @@ export const HomeScreen: React.FC<WebScreenProps> = () => {
   const progressPct = playDur > 0 ? Math.min(100, (playPos / playDur) * 100) : 0;
   const displayDur = playDur > 0 ? playDur : estimatedDuration();
 
-  const renderPractice = (includePack: boolean, challengeMode = false) => (
+  const renderPractice = (challengeMode = false) => (
     <>
       <section className="panel" data-wabi-block="Contoh ucapan">
         <div className="panelHead">
@@ -1053,33 +1111,6 @@ export const HomeScreen: React.FC<WebScreenProps> = () => {
           <WabiIconWeb icon="play" size={18} color="#241a05" />
           {tts.isPreparing ? '…' : t('listen')}
         </button>
-        {pack && includePack && !selectedBuilderItem && !activeDraftLine && (
-          <div className="englishPack">
-            <div className="panelHead">
-              <span>{targetCode === PRIORITY_LANGUAGE_CODE ? t('englishPack') : `Paket frasa ${languageName(targetCode)}`}</span>
-              {targetCode === PRIORITY_LANGUAGE_CODE && <span className="priorityBadge">{t('priorityFirst')}</span>}
-            </div>
-            <p className="hint">{t('shadowSteps')}</p>
-            <div className="englishList" role="radiogroup" aria-label={targetCode === PRIORITY_LANGUAGE_CODE ? t('englishPack') : `Paket frasa ${languageName(targetCode)}`}>
-              {pack.map((item) => (
-                <button
-                  key={item.id}
-                  type="button"
-                  role="radio"
-                  aria-checked={item.id === selectedPhrase?.id}
-                  className={item.id === selectedPhrase?.id ? 'englishPhrase selected' : 'englishPhrase'}
-                  data-wabi-action="select-language-phrase"
-                  onClick={() => selectLanguagePhrase(item.id)}
-                >
-                  <span className="phraseCategory">{item.category}</span>
-                  <strong lang={targetCode} dir="auto">{item.text}</strong>
-                  <span className="phraseMeaning">{item.idText}</span>
-                  {item.hint && <span className="phraseHint">{item.hint}</span>}
-                </button>
-              ))}
-            </div>
-          </div>
-        )}
       </section>
 
       <section className="panel recorder" data-wabi-block="Rekam suara">
@@ -1233,46 +1264,6 @@ export const HomeScreen: React.FC<WebScreenProps> = () => {
       </section>
     </>
   );
-
-  const renderGoldBanner = () => (
-    <div className="goldBanner" data-wabi-block="Banner waktu latihan">
-      <span className="goldBannerLeft">
-        <WabiIconWeb icon="sparkles" size={22} color="#241a05" />
-        <span>Polyglotis <em>PRO</em></span>
-      </span>
-      <span className="goldTimer">{fmtTime(totalPracticeSec)}</span>
-      <WabiIconWeb icon="arrow-up-right" size={20} color="#241a05" />
-    </div>
-  );
-
-  const renderLessonCard = (
-    phraseId: string,
-    title: string,
-    iconNode: React.ReactNode,
-  ) => {
-    const item = pack?.find((p) => p.id === phraseId) ?? null;
-    const done = isPhraseDone(phraseId);
-    return (
-      <div className="tlItem" key={phraseId}>
-        <span className={done ? 'tlDot done' : 'tlDot'} aria-hidden="true">
-          {done ? <WabiIconWeb icon="check" size={16} color="#0a0a0a" /> : null}
-        </span>
-        <button
-          type="button"
-          className="lessonCard"
-          data-wabi-block="Kartu pelajaran"
-          data-wabi-action="open-lesson"
-          onClick={() => { if (item) selectLanguagePhrase(phraseId); else { setTab('latihan'); setShowBuilder(true); } }}
-        >
-          <span className="lessonIcon">{iconNode}</span>
-          <span className="lessonText">
-            <strong>{title}</strong>
-            {item ? <small lang={targetCode} dir="auto">{item.text}</small> : <small>Paket {languageName(targetCode)} belum tersedia — buat di Builder</small>}
-          </span>
-        </button>
-      </div>
-    );
-  };
 
   return (
     <main className="homeRoot">
@@ -1479,55 +1470,36 @@ export const HomeScreen: React.FC<WebScreenProps> = () => {
                     </span>
                   </button>
 
-                  <div className="unitDivider" data-wabi-block="Unit 1">
-                    <span>Unit 1 | Self Introduction</span>
-                  </div>
-                  <div className="timeline">
-                    <div className="tlItem">
-                      <span className={isPhraseDone('welcome') ? 'tlDot done' : 'tlDot'} aria-hidden="true">
-                        {isPhraseDone('welcome') && <WabiIconWeb icon="check" size={16} color="#0a0a0a" />}
-                      </span>
-                      <button
-                        type="button"
-                        className="introCard"
-                        data-wabi-block="Kartu intro"
-                        data-wabi-action="open-intro-presenter"
-                        aria-label="Pengenalan — buka presenter tutor AI Sarah"
-                        onClick={openIntroPresenter}
-                      >
-                        <span className="introImage">
-                          <WabiImageWeb
-                            src={SARAH_INTRO_IMAGE_URL}
-                            alt="Tutor Polyglotis AI"
-                            aspectRatio={1.7}
-                            width="100%"
-                            height="100%"
-                            renderError={() => <span className="imageFallback" aria-hidden="true" />}
-                          />
-                        </span>
-                        <span className="introPill">
-                          <WabiIconWeb icon="play" size={14} color="#fff" /> Intro
-                        </span>
-                        <span className="introLabel">
-                          <WabiIconWeb icon="play" size={18} color="#fff" /> Pengenalan
-                        </span>
-                      </button>
-                    </div>
-                    {renderLessonCard('introduce', 'Latihan Membaca', <WabiIconWeb icon="book-open" size={30} color="#d9b45b" />)}
-                    {renderLessonCard('how-are-you', 'Pembentuk tata bahasa', <span className="lessonGlyph" aria-hidden="true">A?</span>)}
-                  </div>
+                  <button
+                    type="button"
+                    className="introEntry"
+                    data-wabi-block="Kartu intro"
+                    data-wabi-action="open-intro-presenter"
+                    aria-label="Pengenalan — buka presenter tutor AI Sarah"
+                    onClick={openIntroPresenter}
+                  >
+                    <WabiIconWeb icon="play" size={18} color="#d9b45b" />
+                    <span className="introEntryText">
+                      <strong>Pengenalan</strong>
+                      <small>Presenter tutor AI Sarah · Intro</small>
+                    </span>
+                  </button>
 
-                  {renderGoldBanner()}
+                  <ConversationUnits
+                    targetCode={targetCode}
+                    expandedUnitId={expandedUnitId}
+                    selectedUnitLine={selectedUnitLine}
+                    ttsPreparing={tts.isPreparing}
+                    onToggleUnit={toggleUnit}
+                    onSelectUnitLine={selectUnitLine}
+                    onListenText={(text) => { stopPlayback(true); void tts.speak(text); }}
+                    onListenUnit={(unit) => { stopPlayback(true); void tts.speak(unit.lines.map((line) => `${line.speaker === 'A' ? unit.speakerA : unit.speakerB}: ${line.text}`).join(' ')); }}
+                    onOpenBuilder={() => { setTab('latihan'); setShowBuilder(true); }}
+                  />
 
-                  <div className="unitDivider" data-wabi-block="Unit 2">
-                    <span>Unit 2 | Negotiating Deadlines</span>
+                  <div id="belajar-practice-anchor">
+                    {renderPractice()}
                   </div>
-                  <div className="timeline">
-                    {renderLessonCard('work', 'Latihan Membaca', <WabiIconWeb icon="book-open" size={30} color="#d9b45b" />)}
-                    {renderLessonCard('daily', 'Kata sehari-hari', <span className="lessonGlyph" aria-hidden="true">A?</span>)}
-                  </div>
-
-                  {renderPractice(true)}
                 </>
               )}
 
@@ -1688,7 +1660,7 @@ export const HomeScreen: React.FC<WebScreenProps> = () => {
                             </button>
                             {builderDraftPracticeIndex === index && row.text.trim() && (
                               <div className="builderDraftPractice" data-wabi-block="Latihan baris Builder">
-                                {renderPractice(false)}
+                                {renderPractice()}
                               </div>
                             )}
                             <button
@@ -1865,10 +1837,9 @@ export const HomeScreen: React.FC<WebScreenProps> = () => {
                           <WabiIconWeb icon="play" size={18} color="#241a05" /> {t('listen')}
                         </button>
                       </section>
-                      {renderPractice(false)}
+                      {renderPractice()}
                     </>
                   )}
-                  {renderGoldBanner()}
                 </>
               )}
 
@@ -1880,7 +1851,7 @@ export const HomeScreen: React.FC<WebScreenProps> = () => {
                         <span>Latihan frasa ini</span>
                         <button type="button" className="challengeCloseBtn" data-wabi-action="close-challenge-practice" aria-label="Tutup latihan dan kembali ke hasil Spin" onClick={closeChallengePractice}><span aria-hidden="true">×</span></button>
                       </div>
-                      {renderPractice(false, true)}
+                      {renderPractice(true)}
                     </>) : (<>
                   <section className="spinCard" data-wabi-block="Kartu tantangan spin">
                     <span className="spinMic" aria-hidden="true">

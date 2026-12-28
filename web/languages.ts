@@ -1,3 +1,5 @@
+import { LOCALIZED_CONVERSATION_DATA_EXTRA } from './conversation-units-data';
+
 export interface LangDef {
   code: string;
   name: string;
@@ -88,7 +90,7 @@ export const SAMPLE_PHRASES: Record<string, string> = {
   fr: 'Bonjour, bienvenue sur Polyglotis AI. Aujourd’hui, nous apprenons à parler avec confiance.',
   de: 'Hallo, willkommen bei Polyglotis AI. Heute lernen wir, selbstbewusst zu sprechen.',
   pt: 'Olá, bem-vindo ao Polyglotis AI. Hoje aprendemos a falar com confiança.',
-  it: 'Ciao, bemvenuto su Polyglotis AI. Oggi impariamo a parlare con fiducia.',
+  it: 'Ciao, benvenuto su Polyglotis AI. Oggi impariamo a parlare con fiducia.',
   nl: 'Hallo, welkom bij Polyglotis AI. Vandaag leren we zelfverzekerd spreken.',
   ru: 'Здравствуйте, добро пожаловать в Polyglotis AI. Сегодня мы учимся говорить уверенно.',
 };
@@ -619,6 +621,442 @@ export function phraseFor(code: string, phraseId: string): TargetPhrase | null {
   const pack = phrasePackFor(code);
   if (!pack) return null;
   return pack.find((p) => p.id === phraseId) ?? pack[0]!;
+}
+
+// Two-speaker conversation units for the Belajar tab. The unit dialogues
+// ship first for English (the priority language). For any other target
+// language the UI shows an honest not-yet-available note and steers the
+// learner to the Builder instead of presenting English as that language.
+export interface ConversationUnitLine {
+  speaker: 'A' | 'B';
+  text: string;
+  idText: string;
+  pinyin?: string;
+  pronouncedLike?: string;
+}
+
+export interface ConversationUnit {
+  id: string;
+  title: string;
+  subtitleId: string;
+  speakerA: string;
+  speakerB: string;
+  lines: ConversationUnitLine[];
+}
+
+function conversationLine(speaker: 'A' | 'B', text: string, idText: string): ConversationUnitLine {
+  return { speaker, text, idText };
+}
+
+export const CONVERSATION_UNITS: ConversationUnit[] = [
+  {
+    id: 'greetings-introduction',
+    title: 'Greetings & Introduction',
+    subtitleId: 'Sapaan dan perkenalan',
+    speakerA: 'Maya',
+    speakerB: 'Rian',
+    lines: [
+      conversationLine('A', 'Hello! How are you today?', 'Halo! Apa kabarmu hari ini?'),
+      conversationLine('B', "Hi! I'm Rian. Nice to meet you.", 'Hai! Saya Rian. Senang bertemu denganmu.'),
+      conversationLine('A', "I'm Maya. Where are you from?", 'Saya Maya. Kamu dari mana?'),
+      conversationLine('B', "I'm from Jakarta. And you?", 'Saya dari Jakarta. Kamu bagaimana?'),
+    ],
+  },
+  {
+    id: 'favorite-food',
+    title: 'Favorite Food',
+    subtitleId: 'About Favorite Food · Makanan favorit',
+    speakerA: 'Maya',
+    speakerB: 'Rian',
+    lines: [
+      conversationLine('A', "What's your favorite food?", 'Apa makanan favoritmu?'),
+      conversationLine('B', "I love rendang. It's rich and spicy.", 'Saya suka rendang. Rasanya kaya dan pedas.'),
+      conversationLine('A', 'Me too! I could eat rendang every day.', 'Saya juga! Saya bisa makan rendang setiap hari.'),
+      conversationLine('B', 'Do you like it spicy or mild?', 'Kamu suka yang pedas atau tidak pedas?'),
+      conversationLine('A', "Spicy, please. With warm rice, it's perfect!", 'Pedas, tolong. Dengan nasi hangat, sempurna!'),
+    ],
+  },
+  {
+    id: 'asking-for-help',
+    title: 'Asking for Help',
+    subtitleId: 'Meminta bantuan dengan sopan',
+    speakerA: 'Maya',
+    speakerB: 'Rian',
+    lines: [
+      conversationLine('A', 'Excuse me, could you help me, please?', 'Permisi, bisakah kamu membantuku?'),
+      conversationLine('B', 'Of course. What do you need?', 'Tentu. Apa yang kamu butuhkan?'),
+      conversationLine('A', 'Could you please repeat that more slowly?', 'Bisakah kamu mengulangnya lebih pelan?'),
+      conversationLine('B', "Sure. Let's try again, slowly.", 'Tentu. Kita coba lagi, pelan-pelan.'),
+      conversationLine('A', 'Thank you very much for your help.', 'Terima kasih banyak atas bantuanmu.'),
+    ],
+  },
+  {
+    id: 'daily-routine',
+    title: 'Daily Routine',
+    subtitleId: 'Rutinitas sehari-hari',
+    speakerA: 'Maya',
+    speakerB: 'Rian',
+    lines: [
+      conversationLine('A', 'What time do you wake up every day?', 'Jam berapa kamu bangun setiap hari?'),
+      conversationLine('B', 'I wake up at five in the morning.', 'Saya bangun jam lima pagi.'),
+      conversationLine('A', 'I practise speaking English for ten minutes every day.', 'Saya berlatih berbicara Inggris sepuluh menit setiap hari.'),
+      conversationLine('B', "That's great. Small steps every day work.", 'Bagus sekali. Langkah kecil setiap hari itu berhasil.'),
+    ],
+  },
+  {
+    id: 'family',
+    title: 'Family',
+    subtitleId: 'Keluarga',
+    speakerA: 'Maya',
+    speakerB: 'Rian',
+    lines: [
+      conversationLine('A', 'Tell me about your family.', 'Ceritakan tentang keluargamu.'),
+      conversationLine('B', 'I live with my parents and my sister.', 'Saya tinggal dengan orang tua dan adik saya.'),
+      conversationLine('A', 'Do you often have dinner with your family?', 'Apakah kamu sering makan malam dengan keluargamu?'),
+      conversationLine('B', 'Yes, we eat together every evening.', 'Ya, kami makan bersama setiap malam.'),
+    ],
+  },
+  {
+    id: 'hobbies',
+    title: 'Hobbies',
+    subtitleId: 'Hobi dan waktu luang',
+    speakerA: 'Maya',
+    speakerB: 'Rian',
+    lines: [
+      conversationLine('A', 'What is your hobby?', 'Apa hobimu?'),
+      conversationLine('B', 'My hobby is painting on weekends. It helps me relax.', 'Hobiku melukis pada akhir pekan. Itu membantuku rileks.'),
+      conversationLine('A', 'That sounds fun. Do you paint with friends?', 'Kedengarannya seru. Kamu melukis dengan teman?'),
+      conversationLine('B', 'Sometimes. We paint in the park together.', 'Kadang-kadang. Kami melukis bersama di taman.'),
+    ],
+  },
+  {
+    id: 'travel-directions',
+    title: 'Travel & Asking Directions',
+    subtitleId: 'Perjalanan dan bertanya arah',
+    speakerA: 'Maya',
+    speakerB: 'Rian',
+    lines: [
+      conversationLine('A', 'Excuse me, where is the nearest station?', 'Permisi, di mana stasiun terdekat?'),
+      conversationLine('B', "It's over there, next to the market.", 'Di sana, di sebelah pasar.'),
+      conversationLine('A', 'Thank you. I have a reservation under the name Bastian.', 'Terima kasih. Saya punya reservasi atas nama Bastian.'),
+      conversationLine('B', 'Welcome! Your room is ready.', 'Selamat datang! Kamarmu sudah siap.'),
+    ],
+  },
+  {
+    id: 'restaurant-ordering',
+    title: 'Restaurant & Ordering Food',
+    subtitleId: 'Di restoran dan memesan makanan',
+    speakerA: 'Maya',
+    speakerB: 'Rian',
+    lines: [
+      conversationLine('A', 'I would like a glass of water, please.', 'Saya mau segelas air, tolong.'),
+      conversationLine('B', 'Would you like anything to eat?', 'Apakah kamu mau makanan juga?'),
+      conversationLine('A', 'This food is delicious. Thank you, chef!', 'Makanan ini enak sekali. Terima kasih, koki!'),
+      conversationLine('B', "You're welcome. Enjoy your meal!", 'Sama-sama. Selamat makan!'),
+    ],
+  },
+  {
+    id: 'shopping',
+    title: 'Shopping',
+    subtitleId: 'Belanja',
+    speakerA: 'Maya',
+    speakerB: 'Rian',
+    lines: [
+      conversationLine('A', 'How much is this bag?', 'Berapa harga tas ini?'),
+      conversationLine('B', "It's one hundred thousand rupiah.", 'Harganya seratus ribu rupiah.'),
+      conversationLine('A', 'Do you have this in a smaller size?', 'Apakah ada ukuran yang lebih kecil?'),
+      conversationLine('B', 'Yes. Here you are. Please check it first.', 'Ada. Ini dia. Silakan periksa dulu.'),
+    ],
+  },
+  {
+    id: 'weekend-plans',
+    title: 'Weekend Plans',
+    subtitleId: 'Rencana akhir pekan',
+    speakerA: 'Maya',
+    speakerB: 'Rian',
+    lines: [
+      conversationLine('A', 'The weather is nice today. Shall we go for a walk?', 'Cuaca hari ini cerah. Mau jalan-jalan?'),
+      conversationLine('B', "Great idea! Let's go on Saturday morning.", 'Ide bagus! Kita pergi Sabtu pagi.'),
+      conversationLine('A', 'I love watching movies on Friday nights with my family.', 'Saya suka menonton film pada Jumat malam bersama keluarga.'),
+      conversationLine('B', 'See you tomorrow. Have a great day!', 'Sampai jumpa besok. Semoga harimu menyenangkan!'),
+    ],
+  },
+];
+
+// Localized versions of the same 10 units, keyed by target-language code.
+// `texts` (and `pronounced`/`pinyin` where present) are flat arrays in the
+// exact line order of CONVERSATION_UNITS above: 42 lines per language
+// (4+5+5+4+4+4+4+4+4+4). The builder below reuses each English unit's id,
+// speakers, and Indonesian meaning per line, so a localized unit can never
+// silently drift from the approved topic order or line meanings.
+interface LocalizedConversationData {
+  titles?: string[];
+  texts: string[];
+  pronounced?: string[];
+  pinyin?: string[];
+}
+
+const ZH_UNIT_PINYIN: string[] = [
+  'Nǐ hǎo! Nǐ jīntiān zěnmeyàng?', 'Hāi! Wǒ shì Lǐ\'ān. Hěn gāoxìng rènshi nǐ.', 'Wǒ jiào Mǎyǎ. Nǐ láizì nǎlǐ?', 'Wǒ láizì Yǎjiādá. Nǐ ne?',
+  'Nǐ zuì xǐhuan de shíwù shì shénme?', 'Wǒ ài chī réndāng. Tā yòu xiāng yòu là.', 'Wǒ yě shì! Wǒ měitiān dōu néng chī réndāng.', 'Nǐ xǐhuan là de háishi bú là de?', 'Yào là de. Pèi rè mǐfàn, wánměi!',
+  'Dǎrǎo yíxià, nǐ néng bāng wǒ yíxià ma?', 'Dāngrán. Nǐ xūyào shénme?', 'Nǐ néng zài màn yìdiǎn shuō yí biàn ma?', 'Hǎo a. Wǒmen mànmàn zài shì yí cì.', 'Fēicháng xièxie nǐ de bāngzhù.',
+  'Nǐ měitiān jǐ diǎn qǐchuáng?', 'Wǒ zǎoshang wǔ diǎn qǐchuáng.', 'Wǒ měitiān liànxí shuō Yīngyǔ shí fēnzhōng.', 'Tài hǎo le. Měitiān yìdiǎn xiǎo jìnbù, jiānchí jiù huì yǒuxiào.',
+  'Gēn wǒ shuōshuo nǐ de jiārén ba.', 'Wǒ hé fùmǔ hái yǒu mèimei zhù zài yìqǐ.', 'Nǐ jīngcháng hé jiārén yìqǐ chī wǎnfàn ma?', 'Shì de, wǒmen měitiān wǎnshang yìqǐ chīfàn.',
+  'Nǐ de àihào shì shénme?', 'Wǒ de àihào shì zhōumò huàhua. Tā ràng wǒ fàngsōng.', 'Tīng qǐlái hěn yǒuyìsi. Nǐ jīngcháng hé péngyou yìqǐ huàhua ma?', 'Yǒu shíhou. Wǒmen yìqǐ zài gōngyuán huàhua.',
+  'Qǐngwèn, zuìjìn de chēzhàn zài nǎlǐ?', 'Zài nàbiān, āi zhe shìchǎng.', 'Xièxie. Wǒ yòng Bastian de míngzi yùdìng le.', 'Huānyíng! Nín de fángjiān zhǔnbèi hǎo le.',
+  'Qǐng gěi wǒ yì bēi shuǐ, xièxie.', 'Nín xiǎng chī diǎn shénme ma?', 'Zhè dào cài hěn hǎochī. Xièxie chúshī!', 'Bú kèqi. Qǐng màn yòng!',
+  'Zhège bāo duōshao qián?', 'Shí wàn Yìnnídùn.', 'Yǒu xiǎo yìdiǎn de chǐmǎ ma?', 'Yǒude. Gěi nín. Qǐng xiān jiǎnchá yíxià.',
+  'Jīntiān tiānqì hěn hǎo. Wǒmen qù sànbù ba?', 'Hǎo zhǔyi! Wǒmen xīngqíliù zǎoshang qù ba.', 'Wǒ xǐhuan Zhōuwǔ wǎnshang hé jiārén yìqǐ kàn diànyǐng.', 'Míngtiān jiàn. Zhù nǐ yǒu měihǎo de yì tiān!',
+];
+
+const ZH_UNIT_PRONOUNCED: string[] = [
+  'ni hao! ni jin thian tsen me yang?', 'hai! wo she li an. hen gao sing ren she ni.', 'wo jiao ma ya. ni lai tse na li?', 'wo lai tse ya jia da. ni ne?',
+  'ni tsui si huan te shi wu she shen me?', 'wo ai chi ren tang. tha you syang you la.', 'wo ye she! wo mei thian tou neng chi ren tang.', 'ni si huan la te hai she pu la te?', 'yao la te. phei re mi fan, wan mei!',
+  'ta rao yi sya, ni neng pang wo yi sya ma?', 'tang ran. ni syu yao shen me?', 'ni neng tsai man yi tiyen shuo yi pian ma?', 'hao a. wo men man man tsai she yi tse.', 'fei chang sye sye ni te pang ju.',
+  'ni mei thian ji tiyen tci chuang?', 'wo tsao shang wu tiyen tci chuang.', 'wo mei thian lyan si shuo ying yu shi fen chung.', 'tai hao le. mei thian yi tiyen syao jin pu, jyan chi jiu hui you syao.',
+  'gen wo shuo shuo ni te jya ren ba.', 'wo hke fu mu hai you mei mei ju tsai yi tci.', 'ni jing chang hke jya ren yi tci chi wan fan ma?', 'she te, wo men mei thian wan shang yi tci chi fan.',
+  'ni te ai hao she shen me?', 'wo te ai hao she chou mo hua hua. tha rang wo fang song.', 'ting tci lai hen you yi se. ni jing chang hke peng you yi tci hua hua ma?', 'you shi hou. wo men yi tci tsai gong yuan hua hua.',
+  'tcing wen, tsui jin te ce chan tsai na li?', 'tsai na pyen, ai je shi chang.', 'sye sye. wo yung Bastian te ming tse yu ting le.', 'huan ying! nin te fang jyan jun pei hao le.',
+  'tcing gei wo yi pei shui, sye sye.', 'nin syaang chi tiyen shen me ma?', 'je tao cai hen hao chi. sye sye chu shi!', 'pu khe tci. tcing man yung!',
+  'je ge pao tuo shao tcyan?', 'shi wan yin ni tun.', 'you syao yi tiyen te chi ma ma?', 'you te. gei nin. tcing syen jyen cha yi sya.',
+  'jin thian thian tci hen hao. wo men tcyu san pu pa?', 'hao ju yi! wo men sing tci liu tsao shang tcyu ba.', 'wo si huan chou wu wan shang hke jya ren yi tci khan tiyen ying.', 'ming thian jyan. ju ni you mei hao te yi thian!',
+];
+
+const LOCALIZED_CONVERSATION_DATA_BASE: Record<string, LocalizedConversationData> = {
+  'zh-Hans': {
+    titles: ['问候与介绍', '最喜欢的食物', '请求帮助', '日常作息', '家人', '爱好', '旅行与问路', '餐厅点餐', '购物', '周末计划'],
+    texts: [
+      '你好！你今天怎么样？', '嗨！我是里安。很高兴认识你。', '我叫玛雅。你来自哪里？', '我来自雅加达。你呢？',
+      '你最喜欢的食物是什么？', '我爱吃仁当。它又香又辣。', '我也是！我每天都能吃仁当。', '你喜欢辣的还是不辣的？', '要辣的。配热米饭，完美！',
+      '打扰一下，你能帮我一下吗？', '当然。你需要什么？', '你能再慢一点说一遍吗？', '好啊。我们慢慢再试一次。', '非常谢谢你的帮助。',
+      '你每天几点起床？', '我早上五点起床。', '我每天练习说英语十分钟。', '太好了。每天一点小进步，坚持就会有效。',
+      '跟我说说你的家人吧。', '我和父母还有妹妹住在一起。', '你经常和家人一起吃晚饭吗？', '是的，我们每天晚上一起吃饭。',
+      '你的爱好是什么？', '我的爱好是周末画画。它让我放松。', '听起来很有意思。你经常和朋友一起画画吗？', '有时候。我们一起在公园画画。',
+      '请问，最近的车站在哪里？', '在那边，挨着市场。', '谢谢。我用 Bastian 的名字预订了。', '欢迎！您的房间准备好了。',
+      '请给我一杯水，谢谢。', '您想吃点什么吗？', '这道菜很好吃。谢谢厨师！', '不客气。请慢用！',
+      '这个包多少钱？', '十万印尼盾。', '有小一点的尺码吗？', '有的。给您。请先检查一下。',
+      '今天天气很好。我们去散步吧？', '好主意！我们星期六早上去吧。', '我喜欢周五晚上和家人一起看电影。', '明天见。祝你有美好的一天！',
+    ],
+    pronounced: ZH_UNIT_PRONOUNCED,
+    pinyin: ZH_UNIT_PINYIN,
+  },
+  'zh-Hant': {
+    titles: ['問候與介紹', '最喜歡的食物', '請求幫助', '日常作息', '家人', '愛好', '旅行與問路', '餐廳點餐', '購物', '週末計劃'],
+    texts: [
+      '你好！你今天怎麼樣？', '嗨！我是里安。很高興認識你。', '我叫瑪雅。你來自哪裡？', '我來自雅加達。你呢？',
+      '你最喜歡的食物是什麼？', '我愛吃仁當。它又香又辣。', '我也是！我每天都能吃仁當。', '你喜歡辣的還是不辣的？', '要辣的。配熱米飯，完美！',
+      '打擾一下，你能幫我一下嗎？', '當然。你需要什麼？', '你能再慢一點說一遍嗎？', '好啊。我們慢慢再試一次。', '非常謝謝你的幫助。',
+      '你每天幾點起床？', '我早上五點起床。', '我每天練習說英語十分鐘。', '太好了。每天一點小進步，堅持就會有效。',
+      '跟我說說你的家人吧。', '我和父母還有妹妹住在一起。', '你經常和家人一起吃晚飯嗎？', '是的，我們每天晚上一起吃飯。',
+      '你的愛好是什麼？', '我的愛好是週末畫畫。它讓我放鬆。', '聽起來很有意思。你經常和朋友一起畫畫嗎？', '有時候。我們一起在公園畫畫。',
+      '請問，最近的車站在哪裡？', '在那邊，挨著市場。', '謝謝。我用 Bastian 的名字預訂了。', '歡迎！您的房間準備好了。',
+      '請給我一杯水，謝謝。', '您想吃點什麼嗎？', '這道菜很好吃。謝謝廚師！', '不客氣。請慢用！',
+      '這個包多少錢？', '十萬印尼盾。', '有小一點的尺碼嗎？', '有的。給您。請先檢查一下。',
+      '今天天氣很好。我們去散步吧？', '好主意！我們星期六早上去吧。', '我喜歡週五晚上和家人一起看電影。', '明天見。祝你有美好的一天！',
+    ],
+    pronounced: ZH_UNIT_PRONOUNCED,
+    pinyin: ZH_UNIT_PINYIN,
+  },
+  vi: {
+    titles: ['Chào hỏi và giới thiệu', 'Món ăn yêu thích', 'Nhờ giúp đỡ', 'Thói quen hằng ngày', 'Gia đình', 'Sở thích', 'Du lịch và hỏi đường', 'Ở nhà hàng và gọi món', 'Mua sắm', 'Kế hoạch cuối tuần'],
+    texts: [
+      'Xin chào! Hôm nay bạn có khỏe không?', 'Chào! Tôi là Rian. Rất vui được gặp bạn.', 'Tôi là Maya. Bạn đến từ đâu?', 'Tôi đến từ Jakarta. Còn bạn?',
+      'Món ăn yêu thích của bạn là gì?', 'Tôi thích món rendang. Nó đậm đà và cay.', 'Tôi cũng vậy! Tôi có thể ăn rendang mỗi ngày.', 'Bạn thích cay hay không cay?', 'Cay, làm ơn. Với cơm nóng thì hoàn hảo!',
+      'Xin lỗi, bạn có thể giúp tôi được không?', 'Tất nhiên. Bạn cần gì?', 'Bạn có thể nhắc lại chậm hơn được không?', 'Chắc chắn rồi. Chúng ta thử lại, chậm thôi.', 'Cảm ơn bạn rất nhiều vì đã giúp đỡ.',
+      'Mấy giờ bạn thức dậy mỗi ngày?', 'Tôi thức dậy lúc năm giờ sáng.', 'Tôi luyện nói tiếng Anh mười phút mỗi ngày.', 'Tuyệt quá. Những bước nhỏ mỗi ngày sẽ có hiệu quả.',
+      'Kể cho tôi nghe về gia đình bạn đi.', 'Tôi sống với bố mẹ và em gái.', 'Bạn có thường ăn tối với gia đình không?', 'Có, chúng tôi ăn cùng nhau mỗi tối.',
+      'Sở thích của bạn là gì?', 'Sở thích của tôi là vẽ tranh vào cuối tuần. Nó giúp tôi thư giãn.', 'Nghe vui đấy. Bạn có vẽ cùng bạn bè không?', 'Đôi khi. Chúng tôi cùng vẽ tranh trong công viên.',
+      'Xin lỗi, ga gần nhất ở đâu?', 'Ở đằng kia, cạnh chợ.', 'Cảm ơn bạn. Tôi đã đặt chỗ dưới tên Bastian.', 'Chào mừng! Phòng của bạn đã sẵn sàng.',
+      'Cho tôi một ly nước, làm ơn.', 'Bạn có muốn ăn gì không?', 'Món ăn này rất ngon. Cảm ơn đầu bếp!', 'Không có gì. Chúc bạn ăn ngon miệng!',
+      'Cái túi này bao nhiêu tiền?', 'Một trăm nghìn rupiah.', 'Có cỡ nhỏ hơn không?', 'Có. Đây ạ. Xin bạn kiểm tra trước.',
+      'Hôm nay thời tiết đẹp. Chúng ta đi dạo nhé?', 'Ý hay đấy! Chúng ta đi vào sáng thứ Bảy nhé.', 'Tôi thích xem phim vào tối thứ Sáu cùng gia đình.', 'Hẹn gặp bạn ngày mai. Chúc bạn một ngày vui vẻ!',
+    ],
+    pronounced: [
+      'sin-chao! hom-nay ban co khoe khong?', 'chao! toi la Ri-an. rat vui duoc gap ban.', 'toi la Ma-ya. ban den tu dau?', 'toi den tu Ja-kar-ta. con ban?',
+      'mon-an yeu-thich cua-ban la gi?', 'toi thich mon ren-dang. no dam-da va cay.', 'toi cung vay! toi co-the an ren-dang moi ngay.', 'ban thich cay hay khong cay?', 'cay, lam-on. voi com nong thi hoan-hao!',
+      'sin-loi, ban co-the giup-toi duoc khong?', 'tat-nhien. ban can gi?', 'ban co-the nhac lai cham hon duoc khong?', 'chac-chan roi. chung-ta thu lai, cham thoi.', 'cam-on ban rat nhieu vi da giup-do.',
+      'may gio ban thuc-day moi ngay?', 'toi thuc-day luc nam gio sang.', 'toi luyen-noi tieng Anh muoi phut moi ngay.', 'tuyet-qua. nhung buoc nho moi ngay se co hieu-qua.',
+      'ke cho toi nghe ve gia-dinh ban di.', 'toi song voi bo-me va em-gai.', 'ban co thuong an toi voi gia-dinh khong?', 'co, chung-toi an cung-nhau moi toi.',
+      'so-thich cua-ban la gi?', 'so-thich cua-toi la ve-tranh vao cuoi-tuan. no giup-toi thu-gian.', 'nghe vui day. ban co ve cung ban-be khong?', 'doi-khi. chung-toi cung ve-tranh trong cong-vien.',
+      'sin-loi, ga gan-nhat o dau?', 'o dang kia, canh cho.', 'cam-on ban. toi da dat cho duoi ten Bas-ti-an.', 'chao-mung! phong cua-ban da san-sang.',
+      'cho toi mot ly nuoc, lam-on.', 'ban co muon an gi khong?', 'mon-an nay rat ngon. cam-on dau-bep!', 'khong co gi. chuc ban an ngon-mieng!',
+      'cai tui nay bao-nhieu tien?', 'mot tram nghin ru-pi-ah.', 'co co nho hon khong?', 'co. day a. xin ban kiem-tra truoc.',
+      'hom-nay thoi-tiet dep. chung-ta di dao nhe?', 'y hay day! chung-ta di vao sang thu Bay nhe.', 'toi thich xem phim vao toi thu Sau cung gia-dinh.', 'hen gap ban ngay mai. chuc ban mot ngay vui-ve!',
+    ],
+  },
+  ms: {
+    titles: ['Salam dan perkenalan', 'Makanan kegemaran', 'Meminta bantuan', 'Rutin harian', 'Keluarga', 'Hobi', 'Perjalanan dan bertanya arah', 'Di restoran dan memesan makanan', 'Membeli-belah', 'Rancangan hujung minggu'],
+    texts: [
+      'Hai! Apa khabar hari ini?', 'Hai! Saya Rian. Senang berjumpa dengan awak.', 'Saya Maya. Awak dari mana?', 'Saya dari Jakarta. Awak pula?',
+      'Apakah makanan kegemaran awak?', 'Saya suka rendang. Ia kaya dan pedas.', 'Saya pun sama! Saya boleh makan rendang setiap hari.', 'Awak suka pedas atau tidak pedas?', 'Pedas, tolong. Dengan nasi panas, memang sempurna!',
+      'Maaf, bolehkah awak membantu saya?', 'Sudah tentu. Apa yang awak perlukan?', 'Bolehkah awak ulangi dengan lebih perlahan?', 'Baiklah. Mari kita cuba lagi, perlahan-lahan.', 'Terima kasih banyak atas bantuan awak.',
+      'Pukul berapa awak bangun setiap hari?', 'Saya bangun pada pukul lima pagi.', 'Saya berlatih bercakap Inggeris sepuluh minit setiap hari.', 'Bagus sekali. Langkah kecil setiap hari memang berkesan.',
+      'Ceritakan tentang keluarga awak.', 'Saya tinggal dengan ibu bapa dan adik perempuan saya.', 'Adakah awak selalu makan malam bersama keluarga?', 'Ya, kami makan bersama setiap malam.',
+      'Apakah hobi awak?', 'Hobi saya melukis pada hujung minggu. Ia membantu saya berehat.', 'Kedengaran menyeronokkan. Adakah awak melukis dengan kawan-kawan?', 'Kadang-kadang. Kami melukis bersama di taman.',
+      'Maaf, di mana stesen terdekat?', 'Di sana, di sebelah pasar.', 'Terima kasih. Saya mempunyai tempahan atas nama Bastian.', 'Selamat datang! Bilik awak sudah siap.',
+      'Saya mahu segelas air, tolong.', 'Adakah awak mahu makan sesuatu?', 'Makanan ini sangat lazat. Terima kasih, cef!', 'Sama-sama. Selamat menjamu selera!',
+      'Berapakah harga beg ini?', 'Harganya seratus ribu rupiah.', 'Adakah ada saiz yang lebih kecil?', 'Ada. Ini dia. Sila periksa dahulu.',
+      'Cuaca hari ini cerah. Bolehkah kita berjalan-jalan?', 'Idea yang bagus! Mari kita pergi pada pagi Sabtu.', 'Saya suka menonton filem pada malam Jumaat bersama keluarga.', 'Jumpa esok. Semoga hari awak menyenangkan!',
+    ],
+  },
+  ru: {
+    titles: ['Приветствие и знакомство', 'Любимая еда', 'Просьба о помощи', 'Повседневная жизнь', 'Семья', 'Хобби', 'Путешествие и как добраться', 'В ресторане и заказ еды', 'Покупки', 'Планы на выходные'],
+    texts: [
+      'Здравствуйте! Как ваши дела сегодня?', 'Привет! Я Риан. Приятно познакомиться.', 'Я Майя. Откуда вы?', 'Я из Джакарты. А вы?',
+      'Какая ваша любимая еда?', 'Я люблю ренданг. Он насыщенный и острый.', 'Я тоже! Я могла бы есть ренданг каждый день.', 'Вам нравится острое или неострое?', 'Острое, пожалуйста. С тёплым рисом — идеально!',
+      'Извините, вы можете мне помочь?', 'Конечно. Что вам нужно?', 'Можете, пожалуйста, повторить это медленнее?', 'Конечно. Давайте попробуем ещё раз, медленно.', 'Большое спасибо за вашу помощь.',
+      'Во сколько вы встаёте каждый день?', 'Я встаю в пять часов утра.', 'Я каждый день практикую английский по десять минут.', 'Замечательно. Маленькие шаги каждый день работают.',
+      'Расскажите о вашей семье.', 'Я живу с родителями и младшей сестрой.', 'Вы часто ужинаете с семьёй?', 'Да, мы едим вместе каждый вечер.',
+      'Какое у вас хобби?', 'Моё хобби — рисовать по выходным. Это помогает мне расслабиться.', 'Звучит весело. Вы рисуете с друзьями?', 'Иногда. Мы вместе рисуем в парке.',
+      'Извините, где ближайшая станция?', 'Вон там, рядом с рынком.', 'Спасибо. У меня бронь на имя Бастиан.', 'Добро пожаловать! Ваш номер готов.',
+      'Я бы хотела стакан воды, пожалуйста.', 'Вы хотите что-нибудь поесть?', 'Эта еда очень вкусная. Спасибо, шеф!', 'Пожалуйста. Приятного аппетита!',
+      'Сколько стоит эта сумка?', 'Сто тысяч рупий.', 'Есть размер поменьше?', 'Да. Вот, пожалуйста. Сначала проверьте.',
+      'Сегодня хорошая погода. Пойдём гулять?', 'Отличная идея! Пойдём в субботу утром.', 'Я люблю смотреть фильмы в пятницу вечером с семьёй.', 'Увидимся завтра. Хорошего дня!',
+    ],
+    pronounced: [
+      'zdraft-vuy-tye! kak va-shi de-la se-god-nya?', 'pri-vyet! ya ri-an. pri-yat-na paz-na-ko-mit-sya.', 'ya mai-ya. ot-ku-da vy?', 'ya iz dzha-kar-ty. a vy?',
+      'ka-ka-ya va-sha lyu-bi-ma-ya ye-da?', 'ya lyu-blyu ren-dang. on na-syish-chen-ny i os-try.', 'ya to-zhe! ya mog-la by yest ren-dang kazh-dy den.', 'vam nra-vit-sya os-tra-ye i-li ne-os-tra-ye?', 'os-tra-ye, pa-zha-luy-sta. s tyop-lym ri-som — i-de-al-na!',
+      'iz-vi-ni-tye, vy ma-zhe-tye mnye pa-moch?', 'ka-nyesh-na. chto vam nuzh-na?', 'ma-zhe-tye, po-zha-luy-sta, pov-to-rit e-ta med-len-ne-ye?', 'ka-nyesh-na. da-vay-tye po-pro-bu-yem ye-shcho raz, med-len-na.', 'bal-sho-ye spa-si-ba za va-shu po-moshch.',
+      'va skol-ka vy vstay-o-tye kazh-dy den?', 'ya vstayu f pyat cha-sov ut-ra.', 'ya kazh-dy den prak-ti-ku-yu ang-liys-kiy po de-syat mi-nut.', 'za-me-cha-tel-na. ma-len-ki-ye sha-gi kazh-dy den ra-bo-ta-yut.',
+      'ras-ska-zhi-tye o va-shey se-mye.', 'ya zhi-vu s ro-di-te-lya-mi i mlad-shey se-stroy.', 'vy chas-ta u-zhi-na-ye-tye s se-myoy?', 'da, my ye-dyim vmes-tye kazh-dy ve-cher.',
+      'ka-ko-ye u vas kho-bi?', 'ma-yo kho-bi — ri-so-vat po vy-khod-nym. e-ta po-ma-ga-yet mnye ras-sla-bit-sya.', 'zvu-chit ve-se-lo. vy ri-su-ye-tye s druz-ya-mi?', 'inog-da. my vmes-tye ri-su-yem f par-ke.',
+      'iz-vi-ni-tye, gde bliz-hay-sha-ya stan-tsi-ya?', 'von tam, rya-dom s ryn-kom.', 'spa-si-bo. u me-nya bron na i-mya bas-ti-an.', 'dob-ro po-zha-lo-vat! vash no-mer go-tov.',
+      'ya by kho-te-la sta-kan va-dy, po-zha-luy-sta.', 'vy kho-ti-tye chto-ni-bud po-yest?', 'e-ta ye-da o-chen vkus-na-ya. spa-si-bo, shef!', 'po-zha-luy-sta. pri-yat-no-go ap-pe-ti-ta!',
+      'skol-ka sto-it e-ta sum-ka?', 'sto ty-syach ru-piy.', 'yest raz-mer po-men-she?', 'da. vot, po-zha-luy-sta. sna-cha-la pro-ver-tye.',
+      'se-god-nya ha-ro-sha-ya po-go-da. poy-dyom gu-lyat?', 'ot-lich-na-ya i-de-ya! poy-dyom f sub-bo-tu ut-rom.', 'ya lyu-blyu smot-ret fil-my f pyat-ni-tsu ve-che-rom s se-myoy.', 'u-vi-dim-sya zav-tra. ha-ro-she-go dnya!',
+    ],
+  },
+  ko: {
+    titles: ['인사말과 소개', '좋아하는 음식', '도움 요청하기', '일상생활', '가족', '취미', '여행과 길 묻기', '식당에서 음식 주문하기', '쇼핑', '주말 계획'],
+    texts: [
+      '안녕하세요! 오늘 기분은 어때요?', '안녕하세요! 저는 리안입니다. 만나서 반갑습니다.', '저는 마야입니다. 어디에서 오셨어요?', '저는 자카르타에서 왔어요. 당신은요?',
+      '좋아하는 음식이 무엇입니까?', '저는 렌당을 좋아합니다. 진하고 매워요.', '저도요! 저는 매일 렌당을 먹을 수 있어요.', '매운 것이 좋아요, 아니면 맵지 않은 것이 좋아요?', '매운 것으로 주세요. 따뜻한 밥과 함께 먹으면 완벽해요!',
+      '실례합니다, 저를 도와주실 수 있나요?', '물론이죠. 무엇이 필요하세요?', '조금 더 천천히 반복해 주실 수 있나요?', '물론입니다. 천천히 다시 해 봐요.', '도와주셔서 정말 감사합니다.',
+      '매일 몇 시에 일어나세요?', '저는 아침 다섯 시에 일어나요.', '저는 매일 십 분씩 영어로 말하는 연습을 합니다.', '정말 좋네요. 매일 작은 걸음이 효과가 있어요.',
+      '가족에 대해 말씀해 주세요.', '저는 부모님과 여동생과 함께 살아요.', '가족과 저녁을 자주 같이 드세요?', '네, 우리는 매일 저녁 함께 먹어요.',
+      '취미가 무엇입니까?', '제 취미는 주말에 그림을 그리는 것입니다. 마음이 편해집니다.', '재미있을 것 같네요. 친구들과 함께 그림을 그리나요?', '가끔요. 우리는 공원에서 함께 그림을 그려요.',
+      '실례합니다, 가장 가까운 역은 어디예요?', '저기에요, 시장 옆에 있어요.', '감사합니다. 바스티안 이름으로 예약했어요.', '환영합니다! 방이 준비됐어요.',
+      '물 한 잔 주세요.', '음식을 좀 드시겠어요?', '이 음식 정말 맛있어요. 감사합니다, 셰프님!', '천만에요. 맛있게 드세요!',
+      '이 가방 얼마예요?', '십만 루피아입니다.', '더 작은 크기가 있나요?', '네, 여기 있어요. 먼저 확인해 보세요.',
+      '오늘 날씨가 좋네요. 산책 갈까요?', '좋은 생각이에요! 토요일 아침에 가요.', '저는 금요일 밤에 가족과 영화를 보는 것을 좋아합니다.', '내일 뵙겠습니다. 좋은 하루 보내세요!',
+    ],
+    pronounced: [
+      'an-nyeong-ha-se-yo! o-neul gi-bu-neun eo-ttae-yo?', 'an-nyeong-ha-se-yo! jeo-neun ri-an-im-ni-da. man-na-seo ban-gap-seum-ni-da.', 'jeo-neun ma-ya-im-ni-da. eo-di-e-seo o-syeo-sseo-yo?', 'jeo-neun ja-ka-reu-ta-e-seo wa-sseo-yo. dang-si-neun-yo?',
+      'jo-a-ha-neun eum-si-gi mu-eo-sim-ni-kka?', 'jeo-neun ren-dang-eul jo-a-ham-ni-da. jin-ha-go mae-wo-yo.', 'jeo-do-yo! jeo-neun mae-il ren-dang-eul meo-geul su i-sseo-yo.', 'mae-un geo-si jo-a-yo, a-ni-myeon maep-ji a-neun geo-si jo-a-yo?', 'mae-un geo-seu-ro ju-se-yo. tta-tteu-tat-bap-gwa ham-kke meo-geo-myeon wan-byeo-khae-yo!',
+      'sil-lye-ham-ni-da, jeo-reul do-wa-ju-sil su it-na-yo?', 'mul-ron-i-jo. mu-eo-si pi-ryo-ha-se-yo?', 'jo-geum deo cheon-cheon-hi ban-bok-hae ju-sil su it-na-yo?', 'mul-ron-im-ni-da. cheon-cheon-hi da-si hae bwa-yo.', 'do-wa-ju-syeo-seo jeong-mal gam-sa-ham-ni-da.',
+      'mae-il myeot si-e i-reo-na-se-yo?', 'jeo-neun a-chim da-seot si-e i-reo-na-yo.', 'jeo-neun mae-il sip bun-sik yeong-eo-ro mal-ha-neun yeon-seu-beul ham-ni-da.', 'jeong-mal jon-ne-yo. mae-il ja-geun geo-reu-mi hyo-gwa-ga i-sseo-yo.',
+      'ga-jok-e dae-hae mal-sseum-hae ju-se-yo.', 'jeo-neun bu-mo-nim-gwa yeo-dong-saeng-gwa ham-kke sa-ra-yo.', 'ga-jok-gwa jeo-nyeok-eul ja-ju ga-chi deu-se-yo?', 'ne, u-ri-neun mae-il jeo-nyeok ham-kke meo-geo-yo.',
+      'chwi-mi-ga mu-eo-sim-ni-kka?', 'je chwi-mi-neun ju-mal-e geu-rim-eul geu-ri-neun geo-sim-ni-da. ma-eu-mi pyeon-hae-jim-ni-da.', 'jae-mi-i-sseul geot gat-ne-yo. chin-gu-deul-gwa ham-kke geu-rim-eul geu-ri-na-yo?', 'ga-kkeum-yo. u-ri-neun gong-won-e-seo ham-kke geu-rim-eul geu-ryeo-yo.',
+      'sil-lye-ham-ni-da, ga-jang ga-kka-un yeo-geun eo-di-ye-yo?', 'jeo-gi-e-yo, si-jang yeop-e i-sseo-yo.', 'gam-sa-ham-ni-da. ba-seu-ti-an i-reu-m-eu-ro ye-yak-hae-sseo-yo.', 'hwan-yeong-ham-ni-da! bang-i jun-bi-dwae-sseo-yo.',
+      'mul han jan ju-se-yo.', 'eum-si-geul jom deu-si-ge-sseo-yo?', 'i eum-sik jeong-mal ma-si-sseo-yo. gam-sa-ham-ni-da, sye-peu-nim!', 'cheon-ma-ne-yo. ma-si-tge deu-se-yo!',
+      'i ga-bang eol-ma-ye-yo?', 'sim-man ru-pi-a-im-ni-da.', 'deo ja-geun keu-gi-ga it-na-yo?', 'ne, yeo-gi i-sseo-yo. meon-jeo hwa-gin-hae bo-se-yo.',
+      'o-neul nal-ssi-ga jo-ne-yo. san-chaek gal-kka-yo?', 'jo-eun saeng-ga-gi-e-yo! to-yo-il a-chim-e ga-yo.', 'jeo-neun geum-yo-il bam-e ga-jok-gwa yeong-hwa-reul bo-neun geo-seul jo-a-ham-ni-da.', 'nae-il boep-ge-sseum-ni-da. jo-eun ha-ru bo-nae-se-yo!',
+    ],
+  },
+  id: {
+    texts: [
+      'Halo! Apa kabarmu hari ini?', 'Hai! Saya Rian. Senang bertemu denganmu.', 'Saya Maya. Kamu dari mana?', 'Saya dari Jakarta. Kamu bagaimana?',
+      'Apa makanan favoritmu?', 'Saya suka rendang. Rasanya kaya dan pedas.', 'Saya juga! Saya bisa makan rendang setiap hari.', 'Kamu suka yang pedas atau tidak pedas?', 'Pedas, tolong. Dengan nasi hangat, sempurna!',
+      'Permisi, bisakah kamu membantuku?', 'Tentu. Apa yang kamu butuhkan?', 'Bisakah kamu mengulangnya lebih pelan?', 'Tentu. Kita coba lagi, pelan-pelan.', 'Terima kasih banyak atas bantuanmu.',
+      'Jam berapa kamu bangun setiap hari?', 'Saya bangun jam lima pagi.', 'Saya berlatih berbicara Inggris sepuluh menit setiap hari.', 'Bagus sekali. Langkah kecil setiap hari itu berhasil.',
+      'Ceritakan tentang keluargamu.', 'Saya tinggal dengan orang tua dan adik saya.', 'Apakah kamu sering makan malam dengan keluargamu?', 'Ya, kami makan bersama setiap malam.',
+      'Apa hobimu?', 'Hobiku melukis pada akhir pekan. Itu membantuku rileks.', 'Kedengarannya seru. Kamu melukis dengan teman?', 'Kadang-kadang. Kami melukis bersama di taman.',
+      'Permisi, di mana stasiun terdekat?', 'Di sana, di sebelah pasar.', 'Terima kasih. Saya punya reservasi atas nama Bastian.', 'Selamat datang! Kamarmu sudah siap.',
+      'Saya mau segelas air, tolong.', 'Apakah kamu mau makanan juga?', 'Makanan ini enak sekali. Terima kasih, koki!', 'Sama-sama. Selamat makan!',
+      'Berapa harga tas ini?', 'Harganya seratus ribu rupiah.', 'Apakah ada ukuran yang lebih kecil?', 'Ada. Ini dia. Silakan periksa dulu.',
+      'Cuaca hari ini cerah. Mau jalan-jalan?', 'Ide bagus! Kita pergi Sabtu pagi.', 'Saya suka menonton film pada Jumat malam bersama keluarga.', 'Sampai jumpa besok. Semoga harimu menyenangkan!',
+    ],
+  },
+  jv: {
+    texts: [
+      'Halo! Pripun kabar sampeyan dinten menika?', 'Hai! Kula Rian. Seneng ketemu sampeyan.', 'Kula Maya. Sampeyan saking pundi?', 'Kula saking Jakarta. Sampeyan piye?',
+      'Panganan favorit sampeyan menapa?', 'Kula remen rendang. Rasane gurih lan pedhes.', 'Kula ugi! Kula saget nedha rendang saben dinten.', 'Sampeyan remen sing pedhes utawi boten pedhes?', 'Pedhes, mangga. Sareng sekul anget, sampurna!',
+      'Nyuwun sewu, saget nulung kula?', 'Mesthi. Menapa ingkang sampeyan betahaken?', 'Saget ngulangi langkung alon?', 'Mesthi. Ayo kita cobi malih, alon-alon.', 'Matur nuwun sanget pitulunganipun.',
+      'Jam pinten sampeyan tangi saben dinten?', 'Kula tangi jam lima enjing.', 'Kula latihan ngomong Inggris sepuluh menit saben dinten.', 'Sae sanget. Langkah alit saben dinten menika migunani.',
+      'Critakna bab kulawarga sampeyan.', 'Kula manggen sareng tiyang sepuh lan adhi kula.', 'Punapa sampeyan asring dhahar ndalu sareng kulawarga?', 'Inggih, kula dhahar sesarengan saben ndalu.',
+      'Menapa hobi sampeyan?', 'Hobi kula nglukis ing akhir pekan. Menika maringi kula tentrem.', 'Kadosipun seru. Sampeyan nglukis sareng rencang?', 'Kadang-kadang. Kula nglukis sesarengan ing taman.',
+      'Nyuwun sewu, pundi stasiun paling celak?', 'Ing mrika, ing sisih pasar.', 'Matur nuwun. Kula gadhah reservasi atas nami Bastian.', 'Sugeng rawuh! Kamar sampeyan sampun siyap.',
+      'Kula pengin segelas toya, mangga.', 'Punapa sampeyan purun nedha?', 'Panganan menika eco sanget. Matur nuwun, koki!', 'Sami-sami. Sugeng dhahar!',
+      'Pinten reginipun tas menika?', 'Reginipun satus ewu rupiah.', 'Punapa wonten ukuran ingkang langkung alit?', 'Wonten. Menika. Mangga dipunpriksa rumiyin.',
+      'Cuaca dinten menika cerah. Badhe mlampah-mlampah?', 'Ide sae! Ayo tindak Sabtu enjing.', 'Kula remen nonton film ing Jumat ndalu sareng kulawarga.', 'Ngantos mbenjing. Mugi dinten sampeyan sae!',
+    ],
+  },
+  su: {
+    texts: [
+      'Halo! Kumaha damang dinten ieu?', 'Hai! Abdi Rian. Bingah tepang sareng anjeun.', 'Abdi Maya. Anjeun ti mana?', 'Abdi ti Jakarta. Anjeun kumaha?',
+      'Naon kadaharan karesep anjeun?', 'Abdi resep rendang. Rasana beunghar sareng lada.', 'Abdi oge! Abdi tiasa tuang rendang unggal dinten.', 'Anjeun resep anu lada atanapi henteu lada?', 'Lada, mangga. Sareng sangu haneut, sampurna!',
+      'Punten, naha anjeun tiasa ngabantosan abdi?', 'Tangtu. Naon anu dipikabutuh ku anjeun?', 'Naha anjeun tiasa ngulang deui langkung lalaunan?', 'Tangtu. Urang cobi deui, lalaunan.', 'Hatur nuhun pisan kana bantosanana.',
+      'Tabuh sabaraha anjeun hudang unggal dinten?', 'Abdi hudang tabuh lima isuk.', 'Abdi latihan nyarita Inggeris sapuluh menit unggal dinten.', 'Saé pisan. Lengkah leutik unggal dinten téh hasil.',
+      'Caritakeun ngeunaan kulawarga anjeun.', 'Abdi cicing sareng sepuh sareng adi abdi.', 'Naha anjeun sering tuang peuting sareng kulawarga?', 'Muhun, kami tuang babarengan unggal peuting.',
+      'Naon hobi anjeun?', 'Hobi abdi ngalukis dina tungtung minggu. Éta ngabantosan abdi santai.', 'Kadéngé seru. Anjeun ngalukis sareng babaturan?', 'Sakapeung. Kami ngalukis babarengan di taman.',
+      'Punten, di mana setasion pangcaketna?', 'Di dinya, di gigireun pasar.', 'Hatur nuhun. Abdi gaduh reservasi atas nami Bastian.', 'Wilujeng sumping! Kamar anjeun tos siap.',
+      'Abdi hoyong sagelas cai, punten.', 'Naha anjeun hoyong tuangeun oge?', 'Kadaharan ieu raos pisan. Hatur nuhun, koki!', 'Sami-sami. Wilujeng tuang!',
+      'Sabaraha harga tas ieu?', 'Hargana saratus rebu rupiah.', 'Naha aya ukuran anu langkung leutik?', 'Aya. Ieu. Mangga dipariksa heula.',
+      'Cuaca dinten ieu cerah. Badé jalan-jalan?', 'Ide saé! Urang angkat dinten Saptu isuk.', 'Abdi resep nonton pilem dina peuting Jumaah sareng kulawarga.', 'Nepang deui énjing. Wilujeng dinten anu saé!',
+    ],
+  },
+  tl: {
+    texts: [
+      'Kamusta! Kumusta ka ngayon?', 'Hi! Ako si Rian. Ikinagagalak kitang makilala.', 'Ako si Maya. Saan ka galing?', 'Galing ako sa Jakarta. Ikaw?',
+      'Ano ang paborito mong pagkain?', 'Mahal ko ang rendang. Mayaman ito at maanghang.', 'Ako rin! Kaya kong kumain ng rendang araw-araw.', 'Gusto mo ba ng maanghang o hindi maanghang?', 'Maanghang, please. Perpekto kasama ang mainit na kanin!',
+      'Paumanhin, maaari mo ba akong tulungan?', 'Siyempre. Ano ang kailangan mo?', 'Maaari mo bang ulitin nang mas mabagal?', 'Sige. Subukan natin ulit, dahan-dahan.', 'Maraming salamat sa tulong mo.',
+      'Anong oras ka gumigising araw-araw?', 'Gumigising ako ng alas-singko ng umaga.', 'Nagsasanay akong magsalita ng Ingles ng sampung minuto araw-araw.', 'Magaling! Ang maliliit na hakbang araw-araw ay epektibo.',
+      'Sabihin mo sa akin ang tungkol sa pamilya mo.', 'Nakatira ako kasama ang mga magulang ko at kapatid kong babae.', 'Madalas ka ba kumain ng hapunan kasama ang pamilya mo?', 'Oo, sabay-sabay kaming kumakain tuwing gabi.',
+      'Ano ang libangan mo?', 'Ang libangan ko ay magpinta tuwing katapusan ng linggo. Nakakarelax ito.', 'Mukhang masaya. Nagpipinta ka ba kasama ang mga kaibigan?', 'Minsan. Nagpipinta kami nang magkasama sa parke.',
+      'Paumanhin, saan ang pinakamalapit na istasyon?', 'Nandoon, sa tabi ng palengke.', 'Salamat. May reserbasyon ako sa pangalang Bastian.', 'Maligayang pagdating! Handa na ang kuwarto mo.',
+      'Gusto ko ng isang basong tubig, pakiusap.', 'Gusto mo rin ba ng makakain?', 'Napakasasarap ng pagkaing ito. Salamat, chef!', 'Walang anuman. Kain na!',
+      'Magkano ang bag na ito?', 'Isang daang libong rupiah.', 'Mayroon ba nito sa mas maliit na sukat?', 'Oo. Heto. Pakisuri muna.',
+      'Maganda ang panahon ngayon. Maglakad-lakad tayo?', 'Magandang ideya! Pumunta tayo sa Sabado ng umaga.', 'Gusto kong manood ng mga pelikula tuwing Biyernes ng gabi kasama ang pamilya ko.', 'Magkita-kita tayo bukas. Magandang araw!',
+    ],
+  },
+  es: {
+    texts: [
+      '¡Hola! ¿Cómo estás hoy?', '¡Hola! Soy Rian. Encantado de conocerte.', 'Soy Maya. ¿De dónde eres?', 'Soy de Yakarta. ¿Y tú?',
+      '¿Cuál es tu comida favorita?', 'Me encanta el rendang. Es rico y picante.', '¡Yo también! Podría comer rendang todos los días.', '¿Te gusta picante o no picante?', '¡Picante, por favor! Con arroz caliente, ¡perfecto!',
+      'Perdón, ¿podrías ayudarme, por favor?', 'Por supuesto. ¿Qué necesitas?', '¿Podrías repetir eso más despacio, por favor?', 'Claro. Lo intentamos otra vez, despacio.', 'Muchas gracias por tu ayuda.',
+      '¿A qué hora te despiertas cada día?', 'Me despierto a las cinco de la mañana.', 'Practico hablar inglés diez minutos cada día.', '¡Qué bien! Los pasos pequeños cada día funcionan.',
+      'Cuéntame sobre tu familia.', 'Vivo con mis padres y mi hermana.', '¿Sueles cenar con tu familia?', 'Sí, comemos juntos cada noche.',
+      '¿Cuál es tu pasatiempo?', 'Mi pasatiempo es pintar los fines de semana. Me ayuda a relajarme.', 'Suena divertido. ¿Pintas con amigos?', 'A veces. Pintamos juntos en el parque.',
+      'Perdón, ¿dónde está la estación más cercana?', 'Está allí, junto al mercado.', 'Gracias. Tengo una reserva a nombre de Bastian.', '¡Bienvenido! Tu habitación está lista.',
+      'Quisiera un vaso de agua, por favor.', '¿Quieres algo de comer también?', 'Esta comida está deliciosa. ¡Gracias, chef!', 'De nada. ¡Que aproveche!',
+      '¿Cuánto cuesta este bolso?', 'Cuesta cien mil rupias.', '¿Lo tienes en una talla más pequeña?', 'Sí. Aquí tienes. Por favor, revísalo primero.',
+      'El tiempo está bonito hoy. ¿Damos un paseo?', '¡Buena idea! Vamos el sábado por la mañana.', 'Me encanta ver películas los viernes por la noche con mi familia.', 'Hasta mañana. ¡Que tengas un gran día!',
+    ],
+  },
+};
+
+const LOCALIZED_CONVERSATION_DATA: Record<string, LocalizedConversationData> = {
+  ...LOCALIZED_CONVERSATION_DATA_BASE,
+  ...LOCALIZED_CONVERSATION_DATA_EXTRA,
+};
+
+// Build the localized units for a target code from the English meta.
+// Returns null when the language has no unit data, so the UI can show the
+// honest Builder fallback instead of English pretending to be that language.
+export function conversationUnitsFor(code: string): ConversationUnit[] | null {
+  if (code === PRIORITY_LANGUAGE_CODE) return CONVERSATION_UNITS;
+  const key = code === 'zh' ? 'zh-Hans' : code;
+  const data = LOCALIZED_CONVERSATION_DATA[key];
+  if (!data) return null;
+  const expected = CONVERSATION_UNITS.reduce((sum, u) => sum + u.lines.length, 0);
+  if (data.texts.length !== expected) return null;
+  if (data.pronounced && data.pronounced.length !== expected) return null;
+  if (data.pinyin && data.pinyin.length !== expected) return null;
+  let flat = 0;
+  return CONVERSATION_UNITS.map((unit, unitIndex) => ({
+    ...unit,
+    title: data.titles?.[unitIndex] ?? unit.title,
+    lines: unit.lines.map((line) => {
+      const i = flat;
+      flat += 1;
+      return {
+        ...line,
+        text: data.texts[i]!,
+        ...(data.pronounced?.[i] ? { pronouncedLike: data.pronounced[i] } : {}),
+        ...(data.pinyin?.[i] ? { pinyin: data.pinyin[i] } : {}),
+      };
+    }),
+  }));
 }
 
 export type UiKey =
