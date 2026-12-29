@@ -82,6 +82,25 @@ export function textSimilarity(target: string, spoken: string): number {
   return clampScore(diceFromCounts(charBigrams(target), charBigrams(spoken)) * 100);
 }
 
+function normalizeAlphabet(text: string): string {
+  return text.toLowerCase().normalize('NFC').replace(/[^\p{L}\p{N}]+/gu, ' ').trim().replace(/\s+/g, ' ');
+}
+
+export function alphabetWordScore(accepted: string[], spoken: string): number {
+  const spokenNorm = normalizeAlphabet(spoken);
+  if (!spokenNorm) return 0;
+  const spokenTokens = spokenNorm.split(' ');
+  const acceptedNorm = accepted.map((form) => normalizeAlphabet(form)).filter(Boolean);
+  if (acceptedNorm.some((form) => spokenTokens.includes(form))) return 100;
+  const spokenStrippedTokens = scoreTokens(spoken);
+  if (acceptedNorm.some((form) => scoreTokens(form).some((token) => spokenStrippedTokens.includes(token)))) return 88;
+  let best = 0;
+  for (const form of acceptedNorm) {
+    best = Math.max(best, diceFromCounts(charBigrams(form), charBigrams(spoken)));
+  }
+  return clampScore(best * 100);
+}
+
 export function missingTargetWords(target: string, spoken: string): string[] {
   const targetTokens = scoreTokens(target);
   const spokenCounts = new Map<string, number>();
@@ -132,7 +151,7 @@ export function scoreBandFor(score: number): { band: ScoreBand; label: string; f
       feedback: 'Mirip native speaker — kata, tempo, dan kejernihan suaramu sudah sangat dekat dengan contoh.',
     };
   }
-  if (score >= 60) {
+  if (score >= 70) {
     return {
       band: 'good',
       label: 'Nadanya sudah pas',

@@ -5,6 +5,12 @@ import { triggerHaptic, useMicrophone, useSpeechToText, useTextToSpeech } from '
 import { useAppStore } from '../../store';
 import type { DialogueLine, RecordingSession, StudySet, VocabItem } from '../types';
 import { ConversationUnits } from './ConversationUnits';
+import { FreeTopicPopup } from './FreeTopicPopup';
+import { hobbiesGreetingFor } from '../hobbies-greeting';
+import { alphabetItemsFor } from '../alphabet-data';
+import { IntroMicPanel } from './IntroMicPanel';
+import { AlphabetPractice } from './AlphabetPractice';
+import { BAR_COUNT, CompactHome, DEFAULT_TRANSLATION_CODE, IDLE_LEVELS, RICKY_GREETING, RICKY_INTRO_IMAGE_URL, SAMPLE_RATE, SPEEDS, TABS, TOPICS, fmtTime, introLineDurationMs, introLinesForPack, introVocabForLines, type TabId } from '../home-helpers';
 import {
   CONVERSATION_UNITS,
   LANGUAGES,
@@ -14,6 +20,7 @@ import {
   UI_STRINGS,
   languageName,
   conversationUnitsFor,
+  freeTopicConversationFor,
   phrasePackFor,
   sortLanguagesAlphabetically,
   speechCodeFor,
@@ -22,99 +29,9 @@ import {
   type TargetPhrase,
   type UiKey,
 } from '../languages';
-import { EMPTY_VOICE_STATS, autoPronunciation, clampScore, expectedDurationSec, missingTargetWords, paceScoreFor, scoreBandFor, textSimilarity, voiceScoreFor, type BuilderLineDraft, type ScoreResult, type VoiceStats } from '../../business-logic';
+import { EMPTY_VOICE_STATS, autoPronunciation, clampScore, expectedDurationSec, missingTargetWords, paceScoreFor, scoreBandFor, textSimilarity, alphabetWordScore, voiceScoreFor, type BuilderLineDraft, type ScoreResult, type VoiceStats } from '../../business-logic';
 
-const SPEEDS = [0.5, 0.75, 1, 1.25, 1.5, 2];
-const BAR_COUNT = 44;
-const SAMPLE_RATE = 16000;
-const IDLE_LEVELS: number[] = Array.from({ length: BAR_COUNT }, (_, i) =>
-  0.18 + 0.12 * Math.abs(Math.sin(i * 1.7)),
-);
-const SARAH_GREETING =
-  'Hai! Aku Sarah, tutor bahasa Inggris AI kamu. Kamu bisa ngobrol bebas denganku. Kalau bingung, aku bantu.';
-const SARAH_INTRO_IMAGE_URL =
-  'https://d34c7q5wjf4spy.cloudfront.net/6b3021bd44177e3a73773c42/2d93e98c4c374bf6bcbaac05d916aa148bbdfc95c576411b929ec2ecfcc25600/6b3021bd44177e3a73773c42_gpt_image_2_5_flare_create_1798334115888_0.webp';
-const INTRO_LINE_IDS = ['welcome', 'introduce', 'how-are-you', 'daily', 'thanks', 'closing'];
 
-function introLinesForPack(pack: TargetPhrase[] | null): TargetPhrase[] {
-  if (!pack) return [];
-  return INTRO_LINE_IDS.map((id) => pack.find((p) => p.id === id)).filter(
-    (p): p is TargetPhrase => Boolean(p),
-  );
-}
-
-function introLineDurationMs(text: string, speedValue: number): number {
-  const words = text.split(/\s+/).filter(Boolean).length;
-  const sec = Math.max(1.8, words / 2.2 + text.length / 110);
-  return Math.round((sec / Math.max(0.25, speedValue)) * 1000) + 650;
-}
-
-function introVocabForLines(lines: TargetPhrase[]): { word: string; lineIndex: number }[] {
-  const seen = new Map<string, number>();
-  lines.forEach((line, lineIndex) => {
-    for (const raw of line.text.split(/[^\p{L}\p{N}'-]+/gu)) {
-      const word = raw.trim();
-      if (word.length < 3) continue;
-      const key = word.toLowerCase();
-      if (!seen.has(key)) seen.set(key, lineIndex);
-    }
-  });
-  return [...seen.entries()]
-    .map(([word, lineIndex]) => ({ word, lineIndex }))
-    .sort((a, b) => a.word.localeCompare(b.word, 'id'));
-}
-
-const DEFAULT_TRANSLATION_CODE = 'id';
-type TabId = 'belajar' | 'latihan' | 'tantangan' | 'panggilan' | 'profil';
-
-const TABS: { id: TabId; label: string; icon: string }[] = [
-  { id: 'belajar', label: 'Belajar', icon: 'book-open' },
-  { id: 'latihan', label: 'Latihan', icon: 'chat-circle' },
-  { id: 'tantangan', label: 'Tantangan', icon: 'trophy' },
-  { id: 'panggilan', label: 'Panggilan', icon: 'phone' },
-  { id: 'profil', label: 'Profil', icon: 'user' },
-];
-
-interface PracticeTopic {
-  id: string;
-  title: string;
-  sub: string;
-  phraseId: string;
-  iconQuery: string;
-}
-
-const TOPICS: PracticeTopic[] = [
-  { id: 'introduction', title: 'Introduction', sub: "Let's know about you", phraseId: 'introduce', iconQuery: 'woman waving hello cartoon avatar' },
-  { id: 'hobbies', title: 'Hobbies', sub: 'Hobi dan waktu luang', phraseId: 'hobbies', iconQuery: 'artist painting hobby cartoon avatar' },
-  { id: 'movies', title: 'Movies', sub: 'Film favorit dan akhir pekan', phraseId: 'movies', iconQuery: 'eating popcorn watching movie cartoon avatar' },
-  { id: 'travel', title: 'Travel', sub: 'Perjalanan dan reservasi', phraseId: 'station', iconQuery: 'traveler with suitcase cartoon avatar' },
-  { id: 'restaurant', title: 'Restaurant', sub: 'Pesan makanan dan minuman', phraseId: 'restaurant', iconQuery: 'dining at restaurant cartoon avatar' },
-  { id: 'work', title: 'Work', sub: 'Kerja dan aplikasi', phraseId: 'work', iconQuery: 'working on laptop cartoon avatar' },
-];
-
-function fmtTime(sec: number): string {
-  const s = Math.max(0, Math.floor(sec));
-  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
-}
-
-function CompactHome() {
-  const sessions = useAppStore((s) => s.sessions);
-  const targetCode = useAppStore((s) => s.targetCode);
-  const speed = useAppStore((s) => s.speed);
-  const latestScore = sessions[0]?.score;
-  return (
-    <div className="compactHome" data-wabi-block="Widget Polyglotis AI">
-      <div className="compactBrand">Polyglotis AI</div>
-      <div className="compactLang" dir="auto">{languageName(targetCode)}{targetCode === PRIORITY_LANGUAGE_CODE ? ' · prioritas' : ''}</div>
-      <div className="compactMeta">{sessions.length} sesi · {speed}x{typeof latestScore === 'number' ? ` · skor ${latestScore}` : ''}</div>
-      <div className="compactWave" aria-hidden="true">
-        {IDLE_LEVELS.slice(0, 18).map((v, i) => (
-          <span key={i} style={{ height: `${4 + v * 26}px` }} />
-        ))}
-      </div>
-    </div>
-  );
-}
 
 export const HomeScreen: React.FC<WebScreenProps> = () => {
   const sessions = useAppStore((s) => s.sessions);
@@ -172,9 +89,12 @@ export const HomeScreen: React.FC<WebScreenProps> = () => {
   const [introPaused, setIntroPaused] = useState(false);
   const [showTranslation, setShowTranslation] = useState(true);
   const [showIntroVocab, setShowIntroVocab] = useState(false);
+  const [showIntroMicPractice, setShowIntroMicPractice] = useState(false);
+  const [alphabetIndex, setAlphabetIndex] = useState<number | null>(null);
   const [showChallengePractice, setShowChallengePractice] = useState(false);
   const [expandedUnitId, setExpandedUnitId] = useState<string | null>('favorite-food');
   const [selectedUnitLine, setSelectedUnitLine] = useState<{ unitId: string; lineIndex: number } | null>(null);
+  const [freeTopicPopupTopicId, setFreeTopicPopupTopicId] = useState<string | null>(null);
 
   const chunksRef = useRef<Int16Array[]>([]);
   const bufferRef = useRef<AudioBuffer | null>(null);
@@ -207,6 +127,8 @@ export const HomeScreen: React.FC<WebScreenProps> = () => {
   introLinesRef.current = introLines;
   const introLine = introLines[introIndex] ?? introLines[0] ?? null;
   const introVocab = useMemo(() => introVocabForLines(introLines), [introLines]);
+  const alphabetItems = useMemo(() => alphabetItemsFor(targetCode), [targetCode]);
+  const alphabetItem = alphabetIndex !== null ? (alphabetItems[alphabetIndex] ?? null) : null;
   const selectedPhrase: TargetPhrase | null = pack
     ? (pack.find((p) => p.id === selectedEnglishId) ?? pack[0]!)
     : null;
@@ -219,10 +141,10 @@ export const HomeScreen: React.FC<WebScreenProps> = () => {
     pronouncedLike: selectedPhrase?.pronouncedLike ?? '',
   };
   const tutorGreeting = !pack
-    ? `Hai! Aku Sarah, tutor ${languageName(targetCode)} AI kamu. Buat study set pertamamu di Builder, lalu kita latih percakapannya bersama.`
+    ? `Hai! Aku Ricky, tutor ${languageName(targetCode)} AI kamu. Buat study set pertamamu di Builder, lalu kita latih percakapannya bersama.`
     : targetCode === PRIORITY_LANGUAGE_CODE
-      ? SARAH_GREETING
-      : `Hai! Aku Sarah, tutor ${languageName(targetCode)} AI kamu. Sapaan pertamanya begini: "${pack.find((p) => p.id === 'welcome')?.text ?? selectedPhrase?.text ?? ''}"`;
+      ? RICKY_GREETING
+      : `Hai! Aku Ricky, tutor ${languageName(targetCode)} AI kamu. Sapaan pertamanya begini: "${pack.find((p) => p.id === 'welcome')?.text ?? selectedPhrase?.text ?? ''}"`;
   const currentStudySets = useMemo(
     () => studySets.filter((set) => set.languageCode === targetCode),
     [studySets, targetCode],
@@ -244,9 +166,10 @@ export const HomeScreen: React.FC<WebScreenProps> = () => {
   const activeDraftPronunciation = activeDraftLine
     ? autoPronunciation(activeDraftLine.text, targetCode, pack)
     : '';
-  const selectedUnit = selectedUnitLine ? ((conversationUnitsFor(targetCode) ?? []).find((u) => u.id === selectedUnitLine.unitId) ?? null) : null;
+  const selectedUnit = selectedUnitLine ? ((conversationUnitsFor(targetCode) ?? []).find((u) => u.id === selectedUnitLine.unitId) ?? (selectedUnitLine.unitId === 'movies' || selectedUnitLine.unitId === 'work' ? freeTopicConversationFor(targetCode, selectedUnitLine.unitId as 'movies' | 'work') : null)) : null;
   const selectedUnitTextLine: ConversationUnitLine | null = selectedUnit && selectedUnitLine ? (selectedUnit.lines[selectedUnitLine.lineIndex] ?? null) : null;
-  const practiceText = activeDraftText || selectedVocabItem?.term || selectedDialogueLine?.text || selectedUnitTextLine?.text || phrase.text;
+  const introPracticeLine = showIntroMicPractice ? introLine : null;
+  const practiceText = activeDraftText || selectedVocabItem?.term || selectedDialogueLine?.text || selectedUnitTextLine?.text || introPracticeLine?.text || alphabetItem?.speakText || phrase.text;
   const practiceMeaning = activeDraftLine
     ? activeDraftLine.meaning.trim()
       ? `${languageName(activeDraftLine.translationLanguageCode)}: ${activeDraftLine.meaning.trim()}`
@@ -259,7 +182,7 @@ export const HomeScreen: React.FC<WebScreenProps> = () => {
         : selectedUnitTextLine
           ? `Indonesia: ${selectedUnitTextLine.idText}`
           : !selectedBuilderItem
-            ? phrase.meaning
+            ? (introPracticeLine ? `Indonesia: ${introPracticeLine.idText}` : alphabetItem ? (alphabetItem.meaning ? `Indonesia: ${alphabetItem.meaning}` : '') : phrase.meaning)
             : ''));
   const practiceHint = activeDraftLine && activeDraftPronunciation
     ? `Pronounced like: ${activeDraftPronunciation}`
@@ -270,7 +193,7 @@ export const HomeScreen: React.FC<WebScreenProps> = () => {
       : selectedDialogueLine?.pronunciation
         ? `Pronounced like: ${selectedDialogueLine.pronunciation}`
         : !selectedBuilderItem && !activeDraftLine
-          ? phrase.hint
+          ? (introPracticeLine ? `Pronounced like: ${introPracticeLine.pronouncedLike || introPracticeLine.hint || autoPronunciation(introPracticeLine.text, targetCode, pack)}` : alphabetItem ? `Pronounced like: ${alphabetItem.guide}${alphabetItem.pinyin ? ` · Pinyin: ${alphabetItem.pinyin}` : ''}` : phrase.hint)
           : '';
   const challengePronouncedLike = !selectedBuilderItem && !activeDraftLine && !selectedUnitTextLine ? phrase.pronouncedLike : '';
   const practiceSpeaker = activeDraftLine
@@ -297,6 +220,7 @@ export const HomeScreen: React.FC<WebScreenProps> = () => {
   }, [query]);
   const sortedLangs = SORTED_LANGUAGES;
   const selectedTopic = TOPICS.find((topic) => topic.id === selectedTopicId) ?? null;
+  const freeTopicPopupTopic = freeTopicPopupTopicId ? (TOPICS.find((topic) => topic.id === freeTopicPopupTopicId) ?? null) : null;
   const topicPhrase = selectedTopic
     ? (pack?.find((p) => p.id === selectedTopic.phraseId) ?? null)
     : null;
@@ -366,12 +290,56 @@ export const HomeScreen: React.FC<WebScreenProps> = () => {
     introTimerRef.current = window.setTimeout(() => {
       introTimerRef.current = null;
       if (index + 1 < lines.length) {
-        speakIntroLine(index + 1, lines);
+        introPlayingRef.current = false;
+        setIntroPlaying(false);
+        introTimerRef.current = window.setTimeout(() => { introTimerRef.current = null; speakIntroLine(index + 1, lines); }, 550);
       } else {
         introPlayingRef.current = false;
         setIntroPlaying(false);
       }
     }, introLineDurationMs(line.text, speedRef.current));
+  };
+
+  const resetPracticeTake = (nextText?: string) => {
+    bufferRef.current = null; bufferDurRef.current = 0; chunksRef.current = [];
+    setHasAudio(false); setSavedFlash(false); setScoreResult(null); setHasDictation(false);
+    dictationTextRef.current = ''; dictationDurationRef.current = 0;
+    voiceStatsRef.current = { ...EMPTY_VOICE_STATS }; setRecSeconds(0); setLevels(IDLE_LEVELS);
+    if (nextText !== undefined) setTranscript(nextText);
+  };
+
+  const openIntroMicPractice = () => {
+    if (!introLine) return;
+    stopIntroSpeech(); stopPlayback(true); tts.stop();
+    if (speech.isListening) speech.stop();
+    if (mic.isRecording) mic.stop();
+    setAlphabetIndex(null); setSelectedBuilderItem(null); setSelectedSetId(null); setSelectedTopicId(null);
+    setBuilderDraftPracticeIndex(null); setSelectedUnitLine(null); setSelectedEnglishId(introLine.id);
+    setShowIntroMicPractice(true); resetPracticeTake(introLine.text); triggerHaptic('impactLight');
+    window.setTimeout(() => document.getElementById('intro-mic-practice-anchor')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 80);
+  };
+
+  const continueIntroAfterPractice = () => {
+    setShowIntroMicPractice(false); resetPracticeTake();
+    if (introIndex + 1 < introLinesRef.current.length) speakIntroLine(introIndex + 1);
+    else speakIntroLine(0);
+  };
+
+  const selectAlphabet = (index: number) => {
+    const item = alphabetItems[index]; if (!item) return;
+    stopPlayback(true); tts.stop();
+    if (speech.isListening) speech.stop();
+    if (mic.isRecording) mic.stop();
+    setShowIntroMicPractice(false); setSelectedBuilderItem(null); setSelectedSetId(null); setSelectedTopicId(null);
+    setBuilderDraftPracticeIndex(null); setSelectedUnitLine(null); setAlphabetIndex(index);
+    resetPracticeTake(item.speakText); triggerHaptic('impactLight');
+    window.setTimeout(() => document.getElementById('alphabet-practice-anchor')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 80);
+  };
+
+  const openAlphabetFromIntro = () => {
+    if (showIntroMicPractice) { setShowIntroMicPractice(false); resetPracticeTake(); }
+    stopIntroSpeech(); setShowIntro(false); setTab('latihan');
+    window.setTimeout(() => document.getElementById('alphabet-practice')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 120);
   };
 
   const openIntroPresenter = () => {
@@ -385,16 +353,18 @@ export const HomeScreen: React.FC<WebScreenProps> = () => {
     setShowIntro(true);
     setShowIntroVocab(false);
     setIntroIndex(0);
-    speakIntroLine(0, lines);
+    setShowIntroMicPractice(false); setAlphabetIndex(null); speakIntroLine(0, lines);
   };
 
   const closeIntroPresenter = () => {
+    setShowIntroMicPractice(false);
     stopIntroSpeech();
     setShowIntro(false);
     setTab('belajar');
   };
 
   const toggleIntroPlay = () => {
+    if (showIntroMicPractice) { setShowIntroMicPractice(false); resetPracticeTake(); }
     if (introPlaying) {
       clearIntroTimer();
       tts.pause();
@@ -435,7 +405,7 @@ export const HomeScreen: React.FC<WebScreenProps> = () => {
     if (introPlayingRef.current || introPaused) {
       speakIntroLine(target, lines);
     } else {
-      setIntroIndex(target);
+      setIntroIndex(target); if (showIntroMicPractice) resetPracticeTake(lines[target]?.text ?? '');
     }
   };
 
@@ -714,6 +684,7 @@ export const HomeScreen: React.FC<WebScreenProps> = () => {
   };
 
   const selectLanguagePhrase = (phraseId: string) => {
+    setAlphabetIndex(null);
     const item = phrasePackFor(targetCode)?.find((p) => p.id === phraseId) ?? null;
     if (!item) {
       setTab('latihan');
@@ -740,6 +711,8 @@ export const HomeScreen: React.FC<WebScreenProps> = () => {
   };
 
   const handleTargetChange = (code: string) => {
+    setAlphabetIndex(null);
+    setShowIntroMicPractice(false);
     stopPlayback(true);
     tts.stop();
     setTargetCode(code);
@@ -823,6 +796,7 @@ export const HomeScreen: React.FC<WebScreenProps> = () => {
   };
 
   const selectUnitLine = (unit: ConversationUnit, lineIndex: number, line: ConversationUnitLine) => {
+    setAlphabetIndex(null);
     stopPlayback(true);
     tts.stop();
     if (speech.isListening) speech.stop();
@@ -849,6 +823,40 @@ export const HomeScreen: React.FC<WebScreenProps> = () => {
     window.setTimeout(() => {
       document.getElementById('belajar-practice-anchor')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }, 80);
+  };
+
+  const freeTopicUnitFor = (topicId: string): ConversationUnit | null => {
+    if (topicId === 'movies' || topicId === 'work') return freeTopicConversationFor(targetCode, topicId);
+    const unitId = topicId === 'hobbies' ? 'hobbies' : topicId === 'travel' ? 'travel-directions' : topicId === 'restaurant' ? 'restaurant-ordering' : null;
+    return unitId ? ((conversationUnitsFor(targetCode) ?? []).find((u) => u.id === unitId) ?? null) : null;
+  };
+  const freeTopicUnit: ConversationUnit | null = freeTopicPopupTopicId ? freeTopicUnitFor(freeTopicPopupTopicId) : null;
+  const openFreeTopic = (topic: (typeof TOPICS)[number]) => {
+    setAlphabetIndex(null);
+    stopPlayback(true); tts.stop();
+    if (speech.isListening) speech.stop();
+    if (mic.isRecording) mic.stop();
+    setSelectedTopicId(topic.id); setFreeTopicPopupTopicId(topic.id); setSelectedUnitLine(null); setShowBuilder(false);
+    setSelectedBuilderItem(null); setSelectedSetId(null); setBuilderDraftPracticeIndex(null);
+    bufferRef.current = null; bufferDurRef.current = 0; chunksRef.current = [];
+    setHasAudio(false); setSavedFlash(false); setScoreResult(null); setHasDictation(false);
+    dictationTextRef.current = ''; dictationDurationRef.current = 0;
+    voiceStatsRef.current = { ...EMPTY_VOICE_STATS }; setRecSeconds(0); setLevels(IDLE_LEVELS);
+    triggerHaptic('impactLight');
+    if (topic.id === 'hobbies') {
+      const greeting = hobbiesGreetingFor(targetCode, pack);
+      void tts.speak(greeting);
+    } else {
+      window.setTimeout(() => { document.getElementById('free-topic-popup')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 80);
+    }
+  };
+  const closeFreeTopic = () => {
+    stopPlayback(true); tts.stop();
+    if (speech.isListening) speech.stop();
+    if (mic.isRecording) mic.stop();
+    setFreeTopicPopupTopicId(null);
+    setSelectedTopicId(null);
+    setSelectedUnitLine(null);
   };
 
   const updateLineDraft = (index: number, field: keyof BuilderLineDraft, value: string) => {
@@ -945,7 +953,7 @@ export const HomeScreen: React.FC<WebScreenProps> = () => {
       setLocalError('Rekam suara atau gunakan Dikte suara dulu agar latihan bisa dinilai. Simulasi tidak dinilai.');
       return;
     }
-    const wordScore = spoken ? textSimilarity(target, spoken) : null;
+    const wordScore = spoken ? (alphabetItem && target === alphabetItem.speakText ? alphabetWordScore(alphabetItem.accepted, spoken) : textSimilarity(target, spoken)) : null;
     const actualDuration =
       bufferDurRef.current > 0
         ? bufferDurRef.current
@@ -1272,7 +1280,7 @@ export const HomeScreen: React.FC<WebScreenProps> = () => {
           <div className="appScroll" ref={scrollRef}>
             <div className="scrollInner">
               {showIntro ? (
-                <section className="introStage" data-wabi-block="Presenter Pengenalan Sarah">
+                <section className="introStage" data-wabi-block="Presenter Pengenalan Ricky">
                   <div className="introTopRow">
                     <button
                       type="button"
@@ -1298,11 +1306,11 @@ export const HomeScreen: React.FC<WebScreenProps> = () => {
                   </div>
                   <div
                     className={introPlaying ? 'introCharacter speaking' : 'introCharacter'}
-                    data-wabi-block="Karakter Sarah"
+                    data-wabi-block="Karakter Ricky"
                   >
                     <WabiImageWeb
-                      src={SARAH_INTRO_IMAGE_URL}
-                      alt="Sarah, tutor AI Polyglotis AI"
+                      src={RICKY_INTRO_IMAGE_URL}
+                      alt="Ricky, tutor AI Polyglotis AI"
                       aspectRatio={0.9}
                       width="100%"
                       height="100%"
@@ -1311,10 +1319,11 @@ export const HomeScreen: React.FC<WebScreenProps> = () => {
                     {introPlaying && (
                       <span className="introSpeakingBadge">
                         <span className="introBars" aria-hidden="true"><i /><i /><i /></span>
-                        Sarah sedang bicara
+                        Ricky sedang bicara
                       </span>
                     )}
                     <span className="introPrototypeTag">Avatar + TTS · bukan video AI real-time</span>
+                    <span className="introNameBadge">Ricky · tutor AI</span>
                   </div>
                   {introLine ? (
                     <div className="introSubtitle" data-wabi-block="Subtitle dua bahasa">
@@ -1413,6 +1422,11 @@ export const HomeScreen: React.FC<WebScreenProps> = () => {
                       </button>
                     ))}
                   </div>
+                  {introLine && (
+                    <IntroMicPanel lineIndex={introIndex} lineCount={introLines.length} practiceOpen={showIntroMicPractice} onOpen={openIntroMicPractice} onContinue={continueIntroAfterPractice} onClose={() => { setShowIntroMicPractice(false); resetPracticeTake(); }} onOpenAlphabet={openAlphabetFromIntro}>
+                      {showIntroMicPractice ? <div id="intro-mic-practice-anchor">{renderPractice()}</div> : undefined}
+                    </IntroMicPanel>
+                  )}
                   {showIntroVocab && (
                     <div className="introVocabPanel" data-wabi-block="Kosakata A-Z Pengenalan">
                       <h2 className="introVocabTitle">Kosakata A–Z · {languageName(targetCode)}</h2>
@@ -1475,13 +1489,13 @@ export const HomeScreen: React.FC<WebScreenProps> = () => {
                     className="introEntry"
                     data-wabi-block="Kartu intro"
                     data-wabi-action="open-intro-presenter"
-                    aria-label="Pengenalan — buka presenter tutor AI Sarah"
+                    aria-label="Pengenalan — buka presenter tutor AI Ricky"
                     onClick={openIntroPresenter}
                   >
                     <WabiIconWeb icon="play" size={18} color="#d9b45b" />
                     <span className="introEntryText">
                       <strong>Pengenalan</strong>
-                      <small>Presenter tutor AI Sarah · Intro</small>
+                      <small>Presenter tutor AI Ricky · Intro</small>
                     </span>
                   </button>
 
@@ -1517,7 +1531,32 @@ export const HomeScreen: React.FC<WebScreenProps> = () => {
                       <WabiIconWeb icon="clock" size={20} color="#fff" />
                     </button>
                   </div>
-                  <section data-wabi-block="Topik latihan">
+                  {freeTopicPopupTopicId && freeTopicPopupTopic ? (
+                    <FreeTopicPopup
+                      topic={freeTopicPopupTopic}
+                      targetCode={targetCode}
+                      unit={freeTopicUnit}
+                      pack={pack}
+                      greetingText={hobbiesGreetingFor(targetCode, pack)}
+                      greetingMeaning="Hai! Aku Ricky 👋"
+                      ttsPreparing={tts.isPreparing}
+                      ttsSpeaking={tts.isPreparing || tts.isPlaying}
+                      selectedUnitLine={selectedUnitLine}
+                      onClose={closeFreeTopic}
+                      onSelectLine={selectUnitLine}
+                      onListenText={(text) => { stopPlayback(true); void tts.speak(text); }}
+                      onListenUnit={(listenUnit) => { stopPlayback(true); void tts.speak(listenUnit.lines.map((line) => `${line.speaker === 'A' ? listenUnit.speakerA : listenUnit.speakerB}: ${line.text}`).join(' ')); }}
+                      onOpenBuilder={() => { closeFreeTopic(); setShowBuilder(true); }}
+                    >
+                      {renderPractice()}
+                    </FreeTopicPopup>
+                  ) : null}
+                  {!freeTopicPopupTopicId && (
+                    <AlphabetPractice targetCode={targetCode} items={alphabetItems} selectedIndex={alphabetIndex} selectedItem={alphabetItem} ttsPreparing={tts.isPreparing} onSelect={selectAlphabet} onListen={(text) => { stopPlayback(true); void tts.speak(text); }}>
+                      {alphabetItem ? renderPractice() : undefined}
+                    </AlphabetPractice>
+                  )}
+                  <section data-wabi-block="Topik latihan" style={freeTopicPopupTopic ? { display: 'none' } : undefined}>
                     <h2 className="sectionTitle">Introduction</h2>
                     <button
                       type="button"
@@ -1539,7 +1578,7 @@ export const HomeScreen: React.FC<WebScreenProps> = () => {
                         type="button"
                         className={selectedTopicId === topic.id ? 'topicRow selected' : 'topicRow'}
                         data-wabi-action="select-topic"
-                        onClick={() => { setSelectedTopicId(topic.id); selectLanguagePhrase(topic.phraseId); }}
+                        onClick={() => openFreeTopic(topic)}
                       >
                         <span className="topicAvatar ringGold">
                           <WabiUniversalIconWeb query={topic.iconQuery} library="3d_icons" size={76} />
@@ -1813,7 +1852,7 @@ export const HomeScreen: React.FC<WebScreenProps> = () => {
                       </div>
                     )}
                   </section>
-                  {selectedTopic && topicPhrase && (
+                  {!freeTopicPopupTopicId && selectedTopic && topicPhrase && (
                     <>
                       <section className="panel" data-wabi-block="Frasa topik terpilih">
                         <div className="panelHead">
@@ -1916,19 +1955,19 @@ export const HomeScreen: React.FC<WebScreenProps> = () => {
                       <WabiIconWeb icon="clock" size={20} color="#fff" />
                     </button>
                   </div>
-                  <section className="callSection" data-wabi-block="Panggilan tutor Sarah">
-                    <h1 className="callTitle">Call with Sarah</h1>
+                  <section className="callSection" data-wabi-block="Panggilan tutor Ricky">
+                    <h1 className="callTitle">Call with Ricky</h1>
                     <div className="sarahPhoto">
                       <WabiImageWeb
-                        src="https://d34c7q5wjf4spy.cloudfront.net/6b3021bd44177e3a73773c42/319ec12834874dccb80f41ac592489709e33a7e04d9448b48195a6e93dc6c447/6b3021bd44177e3a73773c42_gpt_image_2_5_flare_create_1798334120247_0.webp"
-                        alt="Sarah, tutor bahasa AI"
+                        src={RICKY_INTRO_IMAGE_URL}
+                        alt="Ricky, tutor bahasa AI"
                         aspectRatio={1}
                         width="100%"
                         height="100%"
                         renderError={() => <span className="imageFallback" aria-hidden="true" />}
                       />
                     </div>
-                    <h2 className="sarahName">Sarah</h2>
+                    <h2 className="sarahName">Ricky</h2>
                     <p className="sarahRole">Tutor {languageName(targetCode)} AI kamu</p>
                     <div className="sarahBubble">
                       {callActive
@@ -1943,7 +1982,7 @@ export const HomeScreen: React.FC<WebScreenProps> = () => {
                         disabled={tts.isPreparing}
                         onClick={() => void tts.speak(selectedPhrase.text)}
                       >
-                        <WabiIconWeb icon="play" size={18} color="#241a05" /> Dengar ucapan Sarah
+                        <WabiIconWeb icon="play" size={18} color="#241a05" /> Dengar ucapan Ricky
                       </button>
                     )}
                     <button
@@ -2106,7 +2145,7 @@ export const HomeScreen: React.FC<WebScreenProps> = () => {
           )}
         </div>
       </section>
-      <CompactHome />
+      <CompactHome levels={IDLE_LEVELS} />
     </main>
   );
 };

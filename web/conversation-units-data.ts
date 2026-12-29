@@ -256,3 +256,197 @@ export const LOCALIZED_CONVERSATION_DATA_EXTRA: Record<string, LocalizedConversa
     ],
   },
 };
+
+// Free Topics (tab Latihan) conversations that have no Belajar unit of
+// their own: Movies and Work. `texts` are in the exact line order of
+// FREE_TOPIC_CONVERSATIONS in languages.ts (4 lines each, A/B/A/B), and
+// languages.ts reuses the English unit meta and Indonesian meanings.
+export interface FreeTopicLocalizedData {
+  movies: LocalizedConversationData;
+  work: LocalizedConversationData;
+}
+
+export const FREE_TOPIC_CONVERSATION_DATA_EXTRA: Record<string, FreeTopicLocalizedData> = {
+  'zh-Hans': {
+    movies: {
+      texts: ['你这个周末想看什么电影？', '我想看喜剧。我喜欢开心的感觉。', '我也是！我们周五晚上看一部搞笑的电影吧。', '太好了！我带爆米花给大家。'],
+      pronounced: ['ni je ge chou mo syang khan shen me tien ying?', 'wo syang khan si ju. wo si huan khai sin te gan jue.', 'wo ye she! wo men chou wu wan shang khan yi pu gao syao te tien ying pa.', 'tai hao le! wo tai pao mi hua gei wo men.'],
+      pinyin: ['Nǐ zhège zhōumò xiǎng kàn shénme diànyǐng?', 'Wǒ xiǎng kàn xǐjù. Wǒ xǐhuan kāixīn de gǎnjué.', 'Wǒ yě shì! Wǒmen Zhōuwǔ wǎnshang kàn yí bù gǎoxiào de diànyǐng ba.', 'Tài hǎo le! Wǒ dài bàomǐhuā gěi wǒmen.'],
+    },
+    work: {
+      texts: ['你是做什么工作的？', '我用笔记本电脑工作，每天查看我的应用程序。', '听起来很有用。你喜欢你的工作吗？', '喜欢，我每天都学习新东西。'],
+      pronounced: ['ni she tsuo shen me gong tsuo te?', 'wo yung pi ji pen tien nao gong tsuo, mei thian cha khan wo te ying yung cheng syu.', 'ting tci lai hen you yung. ni si huan ni te gong tsuo ma?', 'si huan, wo mei thian tou syue si sin tung syi.'],
+      pinyin: ['Nǐ shì zuò shénme gōngzuò de?', 'Wǒ yòng bǐjìběn diànnǎo gōngzuò, měitiān chá kàn wǒ de yìngyòng chéngxù.', 'Tīng qǐlái hěn yǒuyòng. Nǐ xǐhuan nǐ de gōngzuò ma?', 'Xǐhuan, wǒ měitiān dōu xuéxí xīn dōngxi.'],
+    },
+  },
+  'zh-Hant': {
+    movies: {
+      texts: ['你這個週末想看什麼電影？', '我想看喜劇。我喜歡開心的感覺。', '我也是！我們週五晚上看一部搞笑的電影吧。', '太好了！我帶爆米花給大家。'],
+      pronounced: ['ni je ge chou mo syang khan shen me tien ying?', 'wo syang khan si ju. wo si huan khai sin te gan jue.', 'wo ye she! wo men chou wu wan shang khan yi pu gao syao te tien ying pa.', 'tai hao le! wo tai pao mi hua gei wo men.'],
+      pinyin: ['Nǐ zhège zhōumò xiǎng kàn shénme diànyǐng?', 'Wǒ xiǎng kàn xǐjù. Wǒ xǐhuan kāixīn de gǎnjué.', 'Wǒ yě shì! Wǒmen Zhōuwǔ wǎnshang kàn yí bù gǎoxiào de diànyǐng ba.', 'Tài hǎo le! Wǒ dài bàomǐhuā gěi wǒmen.'],
+    },
+    work: {
+      texts: ['你是做什麼工作的？', '我用筆記本電腦工作，每天查看我的應用程式。', '聽起來很有用。你喜歡你的工作嗎？', '喜歡，我每天都學習新東西。'],
+      pronounced: ['ni she tsuo shen me gong tsuo te?', 'wo yung pi ji pen tien nao gong tsuo, mei thian cha khan wo te ying yung cheng syu.', 'ting tci lai hen you yung. ni si huan ni te gong tsuo ma?', 'si huan, wo mei thian tou syue si sin tung syi.'],
+      pinyin: ['Nǐ shì zuò shénme gōngzuò de?', 'Wǒ yòng bǐjìběn diànnǎo gōngzuò, měitiān chá kàn wǒ de yìngyòng chéngxù.', 'Tīng qǐlái hěn yǒuyòng. Nǐ xǐhuan nǐ de gōngzuò ma?', 'Xǐhuan, wǒ měitiān dōu xuéxí xīn dōngxi.'],
+    },
+  },
+  vi: {
+    movies: {
+      texts: ['Bạn muốn xem phim gì vào cuối tuần này?', 'Tôi muốn xem phim hài. Tôi thích cảm thấy vui vẻ.', 'Tôi cũng vậy! Chúng ta xem phim hài vào tối thứ Sáu nhé.', 'Tuyệt quá! Tôi sẽ mang bỏng ngô cho chúng ta.'],
+      pronounced: ['ban muon xem phim gi vao cuoi-tuan nay?', 'toi muon xem phim hai. toi thich cam-thay vui-ve.', 'toi cung vay! chung-ta xem phim hai vao toi thu Sau nhe.', 'tuyet-qua! toi se mang bong-ngo cho chung-ta.'],
+    },
+    work: {
+      texts: ['Bạn làm công việc gì?', 'Tôi làm việc trên máy tính xách tay và kiểm tra các ứng dụng mỗi ngày.', 'Nghe hữu ích đấy. Bạn có thích công việc của mình không?', 'Có, tôi học được điều mới mỗi ngày.'],
+      pronounced: ['ban lam cong-viec gi?', 'toi lam-viec tren may tinh xach-tay va kiem-tra cac ung-dung moi ngay.', 'nghe huu-ich day. ban co thich cong-viec cua-minh khong?', 'co, toi hoc duoc dieu moi moi ngay.'],
+    },
+  },
+  ms: {
+    movies: {
+      texts: ['Filem apa yang awak mahu tonton hujung minggu ini?', 'Saya mahu menonton komedi. Saya suka berasa gembira.', 'Saya pun sama! Jom kita tonton filem lucu pada malam Jumaat.', 'Hebat! Saya akan bawa popcorn untuk kita.'],
+    },
+    work: {
+      texts: ['Awak bekerja apa?', 'Saya bekerja dengan komputer riba dan menyemak aplikasi saya setiap hari.', 'Kedengaran berguna. Adakah awak suka pekerjaan awak?', 'Ya, saya mempelajari perkara baharu setiap hari.'],
+    },
+  },
+  ru: {
+    movies: {
+      texts: ['Какой фильм ты хотел бы посмотреть в эти выходные?', 'Я хочу посмотреть комедию. Мне нравится чувствовать себя счастливым.', 'Я тоже! Давай посмотрим смешной фильм в пятницу вечером.', 'Отлично! Я принесу нам попкорн.'],
+      pronounced: ['ka-koy film ty kho-tel by pos-mot-ret f e-ti vy-khod-nye?', 'ya kho-chu pos-mot-ret ka-me-di-yu. mnye nra-vit-sya chuv-stvo-vat se-byas schast-li-vym.', 'ya to-zhe! da-vay pos-mot-rim smesh-noy film f pyat-ni-tsu ve-che-rom.', 'ot-lich-na! ya pri-ne-su nam pop-korn.'],
+    },
+    work: {
+      texts: ['Чем ты занимаешься по работе?', 'Я работаю за ноутбуком и каждый день проверяю свои приложения.', 'Звучит полезно. Тебе нравится твоя работа?', 'Да, я каждый день узнаю что-то новое.'],
+      pronounced: ['chem ty za-ni-ma-esh-sya po ra-bo-tye?', 'ya ra-bo-ta-yu za no-ut-bu-kom i kazh-dy den pro-ve-rya-yu svo-i pri-lo-zhe-ni-ya.', 'zvu-chit po-lez-na. te-bye nra-vit-sya tvo-ya ra-bo-ta?', 'da, ya kazh-dy den uz-na-yu chto-to no-vo-ye.'],
+    },
+  },
+  ko: {
+    movies: {
+      texts: ['이번 주말에 어떤 영화를 보고 싶어요?', '저는 코미디를 보고 싶어요. 행복한 기분이 좋아요.', '저도요! 금요일 밤에 재미있는 영화를 봐요.', '좋아요! 팝콘을 가져갈게요.'],
+      pronounced: ['i-beon ju-ma-re eo-tteon yeong-hwa-reul bo-go si-peo-yo?', 'jeo-neun ko-mi-di-reul bo-go si-peo-yo. haeng-bok-han gi-bun-i jo-a-yo.', 'jeo-do-yo! geum-yo-il ba-me jae-mi-it-neun yeong-hwa-reul bwa-yo.', 'jo-a-yo! pop-kon-eul ga-jyeo-gal-ge-yo.'],
+    },
+    work: {
+      texts: ['무슨 일을 하세요?', '저는 노트북으로 일하고 매일 제 앱을 확인해요.', '유용해 보이네요. 일을 즐기세요?', '네, 매일 새로운 것을 배워요.'],
+      pronounced: ['mu-seun i-reul ha-se-yo?', 'jeo-neun no-teu-bu-g-eu-ro il-ha-go mae-il je ap-eul hwa-gin-hae-yo.', 'yu-yong-hae bo-i-ne-yo. i-reul jeul-gi-se-yo?', 'ne, mae-il sae-ro-un geo-seul bae-wo-yo.'],
+    },
+  },
+  id: {
+    movies: {
+      texts: ['Film apa yang ingin kamu tonton akhir pekan ini?', 'Saya ingin menonton komedi. Saya suka merasa senang.', 'Saya juga! Ayo tonton film lucu Jumat malam.', 'Bagus! Nanti saya bawakan popcorn untuk kita.'],
+    },
+    work: {
+      texts: ['Apa pekerjaanmu?', 'Saya bekerja dengan laptop dan memeriksa aplikasi saya setiap hari.', 'Kedengarannya bermanfaat. Apakah kamu menikmati pekerjaanmu?', 'Ya, saya belajar hal baru setiap hari.'],
+    },
+  },
+  jv: {
+    movies: {
+      texts: ['Film menapa ingkang sampeyan badhe tingali akhir pekan menika?', 'Kula badhe nonton komedi. Kula remen raos seneng.', 'Kula ugi! Ayo nonton film lucu Jumat ndalu.', 'Sae! Kula badhe ngirid popcorn kangge kita.'],
+    },
+    work: {
+      texts: ['Menapa pakaryan sampeyan?', 'Kula nyambut damel kaliyan laptop lan mriksa aplikasi kula saben dinten.', 'Kadosipun migunani. Punapa sampeyan remen pakaryan sampeyan?', 'Inggih, kula sinau bab enggal saben dinten.'],
+    },
+  },
+  su: {
+    movies: {
+      texts: ['Film naon anu hoyong anjeun tonton ahir minggu ieu?', 'Abdi hoyong nonton komedi. Abdi resep ngarasa bungah.', 'Abdi oge! Hayu urang tonton pilem lucu peuting Jumaah.', 'Sae! Engke abdi mawa popcorn keur urang.'],
+    },
+    work: {
+      texts: ['Naon padamelan anjeun?', 'Abdi damel nganggo laptop sareng mariksa aplikasi abdi unggal dinten.', 'Kadenge migunani. Naha anjeun resep kana padamelan anjeun?', 'Muhun, abdi diajar hal anyar unggal dinten.'],
+    },
+  },
+  tl: {
+    movies: {
+      texts: ['Anong pelikula ang gusto mong panoorin ngayong katapusan ng linggo?', 'Gusto kong manood ng komedya. Gusto kong maging masaya.', 'Ako rin! Manood tayo ng nakakatawang pelikula sa Biyernes ng gabi.', 'Mahusay! Magdadala ako ng popcorn para sa atin.'],
+    },
+    work: {
+      texts: ['Ano ang trabaho mo?', 'Nagtatrabaho ako sa laptop at sinusuri ang aking mga aplikasyon araw-araw.', 'Mukhang kapaki-pakinabang. Nag-eenjoy ka ba sa trabaho mo?', 'Oo, natututo ako ng mga bagong bagay araw-araw.'],
+    },
+  },
+  es: {
+    movies: {
+      texts: ['¿Qué película quieres ver este fin de semana?', 'Quiero ver una comedia. Me encanta sentirme feliz.', '¡Yo también! Veamos una película divertida el viernes por la noche.', '¡Genial! Llevaré palomitas para nosotros.'],
+    },
+    work: {
+      texts: ['¿A qué te dedicas?', 'Trabajo con un portátil y reviso mis aplicaciones todos los días.', 'Suena útil. ¿Disfrutas tu trabajo?', 'Sí, aprendo cosas nuevas cada día.'],
+    },
+  },
+  fr: {
+    movies: {
+      texts: ['Quel film veux-tu regarder ce week-end ?', 'Je veux regarder une comédie. J’adore me sentir heureux.', 'Moi aussi ! Regardons un film drôle vendredi soir.', 'Super ! J’apporterai du popcorn pour nous.'],
+    },
+    work: {
+      texts: ['Que fais-tu comme travail ?', 'Je travaille sur un ordinateur portable et je vérifie mes applications chaque jour.', 'Ça a l’air utile. Tu aimes ton travail ?', 'Oui, j’apprends de nouvelles choses chaque jour.'],
+    },
+  },
+  de: {
+    movies: {
+      texts: ['Welchen Film möchtest du dieses Wochenende sehen?', 'Ich möchte eine Komödie sehen. Ich liebe es, glücklich zu sein.', 'Ich auch! Lass uns am Freitagabend einen lustigen Film sehen.', 'Toll! Ich bringe Popcorn für uns mit.'],
+    },
+    work: {
+      texts: ['Was machst du beruflich?', 'Ich arbeite an einem Laptop und überprüfe jeden Tag meine Anwendungen.', 'Das klingt nützlich. Gefällt dir deine Arbeit?', 'Ja, ich lerne jeden Tag neue Dinge.'],
+    },
+  },
+  pt: {
+    movies: {
+      texts: ['Que filme você quer assistir neste fim de semana?', 'Quero assistir a uma comédia. Adoro me sentir feliz.', 'Eu também! Vamos assistir a um filme engraçado na sexta à noite.', 'Ótimo! Vou trazer pipoca para nós.'],
+    },
+    work: {
+      texts: ['Qual é o seu trabalho?', 'Trabalho no laptop e verifico meus aplicativos todos os dias.', 'Parece útil. Você gosta do seu trabalho?', 'Sim, aprendo coisas novas todos os dias.'],
+    },
+  },
+  it: {
+    movies: {
+      texts: ['Che film vuoi vedere questo fine settimana?', 'Voglio vedere una commedia. Amo sentirmi felice.', 'Anch’io! Guardiamo un film divertente venerdì sera.', 'Ottimo! Porterò i popcorn per noi.'],
+    },
+    work: {
+      texts: ['Che lavoro fai?', 'Lavoro con un portatile e controllo le mie applicazioni ogni giorno.', 'Sembra utile. Ti piace il tuo lavoro?', 'Sì, imparo cose nuove ogni giorno.'],
+    },
+  },
+  nl: {
+    movies: {
+      texts: ['Welke film wil je dit weekend kijken?', 'Ik wil een komedie kijken. Ik hou ervan om me gelukkig te voelen.', 'Ik ook! Laten we vrijdagavond een grappige film kijken.', 'Geweldig! Ik breng popcorn voor ons mee.'],
+    },
+    work: {
+      texts: ['Wat voor werk doe je?', 'Ik werk op een laptop en controleer elke dag mijn apps.', 'Dat klinkt nuttig. Vind je je werk leuk?', 'Ja, ik leer elke dag nieuwe dingen.'],
+    },
+  },
+  ja: {
+    movies: {
+      texts: ['今週末はどんな映画を見たいですか？', 'コメディを見たいです。幸せな気持ちが好きです。', '私もです！金曜の夜に面白い映画を見ましょう。', 'いいですね！ポップコーンを持って行きます。'],
+      pronounced: ['kon-shu-u-ma-tsu wa don-na ei-ga wo mi-tai desu ka?', 'ko-me-di wo mi-tai desu. shi-a-wa-se na ki-mo-chi ga su-ki desu.', 'wa-ta-shi mo desu! kin-yo-o no yo-ru ni o-mo-shi-ro-i ei-ga wo mi-ma-sho-o.', 'i-i desu ne! pop-po-ko-on wo mot-te i-ki-ma-su.'],
+    },
+    work: {
+      texts: ['お仕事は何ですか？', 'ノートパソコンで働いて、毎日アプリを確認します。', '役に立ちそうですね。仕事は楽しいですか？', 'はい、毎日新しいことを学びます。'],
+      pronounced: ['o-shi-go-to wa nan desu ka?', 'no-o-to pa-so-kon de ha-ta-ra-i-te, mai-ni-chi a-pu-ri wo ka-ku-nin shi-ma-su.', 'ya-ku ni ta-chi-so-o desu ne. shi-go-to wa ta-no-shii desu ka?', 'hai, mai-ni-chi a-ta-ra-shii ko-to wo ma-na-bi-ma-su.'],
+    },
+  },
+  ar: {
+    movies: {
+      texts: ['ما الفيلم الذي تريد مشاهدته في نهاية هذا الأسبوع؟', 'أريد مشاهدة فيلم كوميدي. أحب الشعور بالسعادة.', 'وأنا أيضاً! لنشاهد فيلماً مضحكاً مساء الجمعة.', 'رائع! سأحضر الفشار لنا.'],
+      pronounced: ['ma al-film al-ladhi tu-rid mu-sha-ha-da-ta-hu fee ni-ha-yat ha-dha al-us-bu?', 'u-reed mu-sha-ha-da-tat film ko-mee-di. u-hib-bu ash-shu-oor bis-sa-aa-da.', 'wa-ana ay-dan! li-nu-sha-hid fil-man mud-hi-kan ma-saa al-jum-aa.', 'ra-i-un! sa-u-hdi-ru al-fu-shar la-na.'],
+    },
+    work: {
+      texts: ['ما عملك؟', 'أعمل على الحاسوب المحمول وأتحقق من تطبيقاتي كل يوم.', 'يبدو مفيداً. هل تستمتع بعملك؟', 'نعم، أتعلم أشياء جديدة كل يوم.'],
+      pronounced: ['ma a-ma-lu-ka?', 'a-amal a-la al-ha-su-bi al-mah-mul wa-a-ta-haq-qa-qu min tat-bee-qa-ti kul-la yawm.', 'ya-bu-du mu-fee-dan. hal tas-ta-me-ti-u bi-a-ma-li-ka?', 'na-am, a-ta-al-la-mu ash-ya-an ja-dee-da-tan kul-la yawm.'],
+    },
+  },
+  hi: {
+    movies: {
+      texts: ['इस वीकेंड आप कौन सी फिल्म देखना चाहेंगे?', 'मैं कॉमेडी देखना चाहता हूँ। मुझे खुश महसूस करना पसंद है।', 'मुझे भी! चलिए शुक्रवार रात एक मज़ेदार फिल्म देखते हैं।', 'बढ़िया! मैं हमारे लिए पॉपकॉर्न लाऊँगा।'],
+      pronounced: ['is wee-kend aap kaun si film dekh-na chaa-hen-ge?', 'main ko-me-dee dekh-na chaa-ha-ta hoon. mu-jhe khush meh-soos kar-na pa-sand hai.', 'mu-jhe bhee! cha-li-e shuk-ra-vaar raat ek ma-ze-daar film dekh-te hain.', 'ba-dhi-yaa! main ha-maa-re li-ye pop-korn laa-oon-ga.'],
+    },
+    work: {
+      texts: ['आप क्या काम करते हैं?', 'मैं लैपटॉप पर काम करता हूँ और हर दिन अपने ऐप्स चेक करता हूँ।', 'यह उपयोगी लगता है। क्या आपको अपना काम पसंद है?', 'हाँ, मैं हर दिन नई चीज़ें सीखता हूँ।'],
+      pronounced: ['aap kya kaam kar-te hain?', 'main laip-top par kaam kar-ta hoon aur har din ap-ne aips chek kar-ta hoon.', 'yah up-yo-gee lag-ta hai. kya aap-ko ap-na kaam pa-sand hai?', 'haan, main har din na-yee chee-zen seekh-ta hoon.'],
+    },
+  },
+  th: {
+    movies: {
+      texts: ['คุณอยากดูหนังเรื่องอะไรสุดสัปดาห์นี้?', 'ผมอยากดูหนังตลกครับ ผมชอบรู้สึกมีความสุข', 'ฉันก็เหมือนกัน! เรามาดูหนังตลกคืนวันศุกร์กันเถอะ', 'ดีเลยครับ! ผมจะเอาป๊อปคอร์นมาให้นะ'],
+      pronounced: ['khun yaak duu nang rueang a-rai soot-sap-daa-nee?', 'pom yaak duu nang ta-lok khrap. pom chop ruu-seuk mee khwaam-sook.', 'chan kor muean-kan! rao maa duu nang ta-lok khuen wan-sook gan thoe.', 'dee loei khrap! pom ja ao pop-khon maa hai na.'],
+    },
+    work: {
+      texts: ['คุณทำงานอะไรครับ?', 'ผมทำงานกับแล็ปท็อปและเช็กแอปของผมทุกวันครับ', 'ฟังดูมีประโยชน์นะ คุณชอบงานของคุณไหม?', 'ใช่ครับ ผมเรียนรู้สิ่งใหม่ทุกวัน'],
+      pronounced: ['khun tham-ngaan a-rai khrap?', 'pom tham-ngaan gap laep-thop lae chek aep khong pom took wan khrap.', 'fang duu mee pra-yoot na. khun chop ngaan khong khun mai?', 'chai khrap. pom ri-en ruu sing mai took wan khrap.'],
+    },
+  },
+};

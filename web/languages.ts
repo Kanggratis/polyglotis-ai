@@ -1,4 +1,4 @@
-import { LOCALIZED_CONVERSATION_DATA_EXTRA } from './conversation-units-data';
+import { FREE_TOPIC_CONVERSATION_DATA_EXTRA, LOCALIZED_CONVERSATION_DATA_EXTRA } from './conversation-units-data';
 
 export interface LangDef {
   code: string;
@@ -1057,6 +1057,61 @@ export function conversationUnitsFor(code: string): ConversationUnit[] | null {
       };
     }),
   }));
+}
+
+// Free Topics (tab Latihan) conversations without a Belajar unit of
+// their own: Movies and Work. English meta lives here; localized texts
+// reuse each English line's order and Indonesian meaning, exactly like
+// conversationUnitsFor above.
+export type FreeTopicConversationId = 'movies' | 'work';
+
+export const FREE_TOPIC_CONVERSATIONS: ConversationUnit[] = [
+  {
+    id: 'movies',
+    title: 'Movies',
+    subtitleId: 'Film favorit dan akhir pekan',
+    speakerA: 'Maya',
+    speakerB: 'Rian',
+    lines: [
+      conversationLine('A', 'What movie would you like to watch this weekend?', 'Film apa yang ingin kamu tonton akhir pekan ini?'),
+      conversationLine('B', 'I want to watch a comedy. I love feeling happy.', 'Saya ingin menonton komedi. Saya suka merasa senang.'),
+      conversationLine('A', "Me too! Let's watch a funny movie on Friday night.", 'Saya juga! Ayo tonton film lucu Jumat malam.'),
+      conversationLine('B', "Great! I'll bring popcorn for us.", 'Bagus! Nanti saya bawakan popcorn untuk kita.'),
+    ],
+  },
+  {
+    id: 'work',
+    title: 'Work',
+    subtitleId: 'Kerja dan aplikasi',
+    speakerA: 'Maya',
+    speakerB: 'Rian',
+    lines: [
+      conversationLine('A', 'What do you do for work?', 'Apa pekerjaanmu?'),
+      conversationLine('B', 'I work on a laptop and check my applications every day.', 'Saya bekerja dengan laptop dan memeriksa aplikasi saya setiap hari.'),
+      conversationLine('A', 'That sounds useful. Do you enjoy your work?', 'Kedengarannya bermanfaat. Apakah kamu menikmati pekerjaanmu?'),
+      conversationLine('B', 'Yes, I learn new things every day.', 'Ya, saya belajar hal baru setiap hari.'),
+    ],
+  },
+];
+
+export function freeTopicConversationFor(code: string, id: FreeTopicConversationId): ConversationUnit | null {
+  if (code === PRIORITY_LANGUAGE_CODE) return FREE_TOPIC_CONVERSATIONS.find((u) => u.id === id) ?? null;
+  const key = code === 'zh' ? 'zh-Hans' : code;
+  const data = FREE_TOPIC_CONVERSATION_DATA_EXTRA[key]?.[id];
+  const en = FREE_TOPIC_CONVERSATIONS.find((u) => u.id === id);
+  if (!data || !en) return null;
+  if (data.texts.length !== en.lines.length) return null;
+  if (data.pronounced && data.pronounced.length !== en.lines.length) return null;
+  if (data.pinyin && data.pinyin.length !== en.lines.length) return null;
+  return {
+    ...en,
+    lines: en.lines.map((line, i) => ({
+      ...line,
+      text: data.texts[i]!,
+      ...(data.pronounced?.[i] ? { pronouncedLike: data.pronounced[i] } : {}),
+      ...(data.pinyin?.[i] ? { pinyin: data.pinyin[i] } : {}),
+    })),
+  };
 }
 
 export type UiKey =
