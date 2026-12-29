@@ -811,7 +811,7 @@ const ZH_UNIT_PINYIN: string[] = [
 
 const ZH_UNIT_PRONOUNCED: string[] = [
   'ni hao! ni jin thian tsen me yang?', 'hai! wo she li an. hen gao sing ren she ni.', 'wo jiao ma ya. ni lai tse na li?', 'wo lai tse ya jia da. ni ne?',
-  'ni tsui si huan te shi wu she shen me?', 'wo ai chi ren tang. tha you syang you la.', 'wo ye she! wo mei thian tou neng chi ren tang.', 'ni si huan la te hai she pu la te?', 'yao la te. phei re mi fan, wan mei!',
+  'ni tsui si huan te shi wu shi shen me?', 'wo ai chi ren tang. tha you syang you la.', 'wo ye she! wo mei thian tou neng chi ren tang.', 'ni si huan la te hai she pu la te?', 'yao la te. phei re mi fan, wan mei!',
   'ta rao yi sya, ni neng pang wo yi sya ma?', 'tang ran. ni syu yao shen me?', 'ni neng tsai man yi tiyen shuo yi pian ma?', 'hao a. wo men man man tsai she yi tse.', 'fei chang sye sye ni te pang ju.',
   'ni mei thian ji tiyen tci chuang?', 'wo tsao shang wu tiyen tci chuang.', 'wo mei thian lyan si shuo ying yu shi fen chung.', 'tai hao le. mei thian yi tiyen syao jin pu, jyan chi jiu hui you syao.',
   'gen wo shuo shuo ni te jya ren ba.', 'wo hke fu mu hai you mei mei ju tsai yi tci.', 'ni jing chang hke jya ren yi tci chi wan fan ma?', 'she te, wo men mei thian wan shang yi tci chi fan.',

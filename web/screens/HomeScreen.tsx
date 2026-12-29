@@ -950,7 +950,7 @@ export const HomeScreen: React.FC<WebScreenProps> = () => {
     const spoken = dictationTextRef.current.trim();
     const hasMicAudio = Boolean(bufferRef.current);
     if (!target || (!spoken && !hasMicAudio)) {
-      setLocalError('Rekam suara atau gunakan Dikte suara dulu agar latihan bisa dinilai. Simulasi tidak dinilai.');
+      setLocalError('Rekam suara, Dikte suara, atau ketik manual dulu agar latihan bisa dinilai. Simulasi tidak dinilai.');
       return;
     }
     const wordScore = spoken ? (alphabetItem && target === alphabetItem.speakText ? alphabetWordScore(alphabetItem.accepted, spoken) : textSimilarity(target, spoken)) : null;
@@ -1171,7 +1171,7 @@ export const HomeScreen: React.FC<WebScreenProps> = () => {
           dir="auto"
           value={speech.isListening ? [transcript.trim(), speech.fullText].filter(Boolean).join(' ') : transcript}
           readOnly={speech.isListening}
-          onChange={(e) => { setTranscript(e.target.value); setScoreResult(null); }}
+          onChange={(e) => { const v = e.target.value; setTranscript(v); setScoreResult(null); dictationTextRef.current = v; dictationDurationRef.current = 0; setHasDictation(Boolean(v.trim())); }}
         />
         <div className="btnRow">
           <button

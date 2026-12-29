@@ -1,6 +1,6 @@
-# Polyglotis AI — source snapshot v53
+# Polyglotis AI — source snapshot v54
 
-Snapshot source aplikasi **Polyglotis AI** versi 53 (app Wabi, app_id 175dd9de0018e36385724108), di-export apa adanya dari Wabi agar bisa didownload dari GitHub sebagai ZIP atau di-clone. Snapshot ini menggantikan snapshot v36 (commit d2e23e3).
+Snapshot source aplikasi **Polyglotis AI** versi 54 (app Wabi, app_id 175dd9de0018e36385724108), di-export apa adanya dari Wabi agar bisa didownload dari GitHub sebagai ZIP atau di-clone. Snapshot ini menggantikan snapshot v53 (commit ec955f6).
 
 > **Penting — bukan APK / bukan app offline jadi**
 > Repo ini berisi source code Wabi (TypeScript/TSX + CSS). Source ini memakai import khusus Wabi: `$sdk` dan `$wabi-web-components`. Karena itu file-file ini **tidak bisa langsung dipasang sebagai APK, tidak bisa dijalankan offline sebagai app mandiri, dan tidak bisa di-build tanpa lingkungan Wabi SDK** tempat komponen dan runtime tersebut tersedia.
@@ -31,7 +31,7 @@ Source saja — tidak ada data pribadi (sesi rekaman / study set tersimpan di St
 | `web/screens/index.tsx` | Entry layar |
 | `web/styles/index.css` | Stylesheet |
 
-## Fitur v53
+## Fitur v54
 
 - Pilihan bahasa target urut abjad A–Z (Inggris ditandai “prioritas”), konten latihan benar-benar berubah mengikuti bahasa yang dipilih.
 - Tab Belajar: kartu Pengenalan dengan presenter tutor AI **Ricky** (cowok, animasi/badge “sedang bicara” saat TTS berbunyi, jeda antarbaris, subtitle dua bahasa + tombol terjemahan), lalu **10 unit percakapan dua orang** (Maya/Rian): 1 Greetings & Introduction, 2 Favorite Food, 3 Asking for Help, 4 Daily Routine, 5 Family, 6 Hobbies, 7 Travel & Asking Directions, 8 Restaurant & Ordering Food, 9 Shopping, 10 Weekend Plans. Tiap baris berisi teks bahasa target dalam aksaranya sendiri, arti Indonesia, dan Pronounced like; tombol dengar per baris dan dengar percakapan penuh; ketuk baris membuka panel latihan rekam/replay/dikte/skor. Chinese Simplified dan Chinese Traditional tersedia sebagai pilihan terpisah (aksara Han berbeda), masing-masing dengan pinyin standar setelah aksara Han plus respelling mudah (aturan: pinyin `b` dibaca p, `p` dibaca ph, `d` dibaca t, `t` dibaca th). Unit yang sama tersedia penuh di semua bahasa berpaket prioritas — termasuk Vietnamese, Melayu/Malaysia, Russian, dan Korean. Bahasa di luar paket prioritas menampilkan “belum tersedia” + “Buat di Builder”, bukan teks Inggris yang menyamar sebagai bahasa target.
@@ -54,6 +54,11 @@ Source saja — tidak ada data pribadi (sesi rekaman / study set tersimpan di St
 - Ditambah giliran mic lawan bicara di Pengenalan dan di popup percakapan (feedback + skor per baris).
 - Ditambah latihan Alphabet mic (Inggris, Melayu, Vietnam, Chinese Simplified/Traditional) dengan skor berlabel jujur.
 - 10 unit Belajar tetap tersedia di semua 21 bahasa berpaket prioritas, termasuk Chinese Simplified/Traditional terpisah, Vietnam, Melayu, Russian, dan Korean.
+
+## Yang berubah sejak v53
+
+- Fallback dikte manual diperbaiki: mengetik manual di kotak transkrip panel latihan sekarang mengisi teks dikte sehingga latihan bisa dinilai dari ketikan manual; mengosongkan teks menonaktifkannya lagi. Simulasi saja tetap tidak dinilai, dan jalur mic recording (tetap dibatasi 84) serta dikte suara nyata tidak berubah.
+- Respelling Mandarin Unit 2 baris 1 diseragamkan menjadi "shi wu shi" (sebelumnya tertulis "shi wu she" hanya di baris itu).
 
 ## Catatan lisensi / penggunaan
 
